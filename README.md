@@ -8,16 +8,20 @@ Requisitos: Node 22 e pnpm 10 (`corepack enable`).
 
 ```bash
 pnpm install
+docker compose up -d                       # Postgres 16 + pgvector
+cp packages/db/.env.example packages/db/.env
+pnpm db:deploy && pnpm db:seed             # migrations e dados fictícios
 pnpm dev          # app em http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build
 ```
 
-O CI (GitHub Actions, `.github/workflows/ci.yml`) roda formatação, lint, typecheck, testes e build em todo PR e em push na `main`. A validação do schema Prisma entra junto com o `packages/db` (#4).
+O CI (GitHub Actions, `.github/workflows/ci.yml`) roda validação do schema, migrations num Postgres com pgvector, formatação, lint, typecheck, testes e build em todo PR e em push na `main`.
 
 ## Estrutura
 
 - `apps/web` — app Next.js (App Router, TypeScript strict).
+- `packages/db` — Prisma 7, schema em `prisma/schema/` (um arquivo por módulo), migrations e seed. `pnpm db:migrate` cria migration nova; `pnpm db:check` confere se migrations e schema batem.
 - `packages/config` — configurações compartilhadas de TypeScript e ESLint.
 - `docs/mvp.md` — escopo do piloto (o que está sendo construído agora).
 - `docs/adr/` — decisões de arquitetura (ADR-001: módulos ligados por plano).

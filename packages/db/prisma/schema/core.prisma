@@ -1,0 +1,260 @@
+// Módulo core: sempre ligado. Conta, empresa, equipe, vagas, candidatura, Kanban básico e LGPD.
+
+enum Role {
+  OWNER
+  ADMIN
+  RECRUITER
+  HIRING_MANAGER
+}
+
+enum PlanTier {
+  START
+  ESSENCIAL
+  PRO_IA
+  SCALE_BPO
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  CLOSED
+}
+
+// Regime de contratação (separado da jornada; ver "Inconsistências" no plano).
+enum ContractRegime {
+  CLT
+  PJ
+  ESTAGIO
+  TEMPORARIO
+  FREELANCER
+  TRAINEE
+  AUTONOMO
+  COOPERADO
+}
+
+enum WorkSchedule {
+  INTEGRAL
+  PARCIAL
+}
+
+enum WorkMode {
+  ON_SITE
+  HYBRID
+  REMOTE
+}
+
+enum StageType {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+enum ChannelSource {
+  WEB_DIRECT
+  WHATSAPP
+  JOB_BOARD
+  TALENT_REDISCOVERY
+  REFERRAL
+}
+
+enum LgpdAction {
+  CONSENT_GIVEN
+  CONSENT_REVOKED
+  DATA_EXPORTED
+  DATA_ANONYMIZED
+  AI_PROCESSING_EXECUTED
+  HUMAN_REVISION_PERFORMED
+}
+
+model Organization {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String   @unique
+  cnpj           String?  @unique
+  logoUrl        String?
+  plan           PlanTier @default(START)
+  parentAgencyId String? // BPO/Scale: consultoria que gerencia esta empresa (fase 3)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  parentAgency   Organization?  @relation("AgencyClients", fields: [parentAgencyId], references: [id], onDelete: SetNull)
+  clientAgencies Organization[] @relation("AgencyClients")
+  memberships    Membership[]
+  jobs           Job[]
+  candidates     Candidate[]
+  applications   Application[]
+  lgpdAuditLogs  LgpdAuditLog[]
+
+  // Campos de volta exigidos pelo Prisma para tabelas de módulos (não usar no core)
+  screenings ApplicationScreening[]
+  embeddings CandidateEmbedding[]
+
+  @@map("organizations")
+}
+
+// Campos de autenticação (sessões, contas) entram com o Better Auth na issue #6.
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  comments    ApplicationComment[]
+  auditLogs   LgpdAuditLog[]
+
+  @@map("users")
+}
+
+model Membership {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String
+  role           Role     @default(RECRUITER)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@map("memberships")
+}
+
+model Job {
+  id                  String         @id @default(uuid())
+  organizationId      String
+  title               String
+  slug                String
+  description         String
+  department          String?
+  city                String?
+  state               String? // UF, duas letras
+  workMode            WorkMode       @default(ON_SITE)
+  regime              ContractRegime @default(CLT)
+  schedule            WorkSchedule   @default(INTEGRAL)
+  salaryMin           Int? // em reais
+  salaryMax           Int?
+  showSalary          Boolean        @default(true)
+  benefits            String[]
+  isConfidential      Boolean        @default(false)
+  screeningQuestions  Json? // [{ id, pergunta, tipo }]
+  autoNotifyCandidate Boolean        @default(true)
+  status              JobStatus      @default(DRAFT)
+  publishedAt         DateTime?
+  firstCandidateAt    DateTime?
+  viewsCount          Int            @default(0)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pipelineStages PipelineStage[]
+  applications   Application[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@map("jobs")
+}
+
+model PipelineStage {
+  id        String    @id @default(uuid())
+  jobId     String
+  name      String
+  order     Int
+  type      StageType
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  job          Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@unique([jobId, order])
+  @@map("pipeline_stages")
+}
+
+model Candidate {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  email          String
+  phone          String // E.164 (+55...)
+  city           String?
+  state          String?
+  resumeUrl      String?
+  resumeText     String?
+  tags           String[]
+  lgpdConsentAt  DateTime  @default(now())
+  lgpdExpiresAt  DateTime
+  anonymizedAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  applications Application[]
+  embedding    CandidateEmbedding? // módulo triagem-ia
+
+  @@unique([organizationId, email])
+  @@unique([organizationId, phone])
+  @@map("candidates")
+}
+
+model Application {
+  id             String        @id @default(uuid())
+  organizationId String
+  jobId          String
+  candidateId    String
+  stageId        String
+  source         ChannelSource @default(WEB_DIRECT)
+  trackingCode   String        @unique @default(uuid()) // /acompanhar/[trackingCode]
+  answers        Json?
+  withdrawnAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job          Job                   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate    Candidate             @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  stage        PipelineStage         @relation(fields: [stageId], references: [id])
+  comments     ApplicationComment[]
+  screening    ApplicationScreening? // módulo triagem-ia
+
+  @@unique([jobId, candidateId])
+  @@index([organizationId, jobId, stageId])
+  @@map("applications")
+}
+
+model ApplicationComment {
+  id            String   @id @default(uuid())
+  applicationId String
+  userId        String
+  content       String
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@map("application_comments")
+}
+
+model LgpdAuditLog {
+  id             String     @id @default(uuid())
+  organizationId String
+  performedById  String? // null quando executado pelo sistema
+  action         LgpdAction
+  subjectType    String // ex.: "candidate", "application"
+  subjectId      String
+  details        Json
+  createdAt      DateTime   @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  performedBy  User?        @relation(fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, subjectType, subjectId])
+  @@map("lgpd_audit_logs")
+}

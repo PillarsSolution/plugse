@@ -1,0 +1,45 @@
+// Módulo triagem-ia (M3). Tabelas próprias que só referenciam o core (ADR-001).
+// O Prisma exige o campo de volta no core (ex.: Application.screening); o código do core não deve usá-lo.
+
+// Resultado da triagem explicável de uma candidatura (LGPD Art. 20).
+model ApplicationScreening {
+  id                 String    @id @default(uuid())
+  organizationId     String
+  applicationId      String    @unique
+  score              Int // 0 a 100
+  strengths          Json // 3 pontos fortes
+  gaps               Json // lacunas frente aos requisitos
+  suggestedQuestions Json // perguntas para o entrevistador
+  parsedProfile      Json? // perfil estruturado extraído do currículo
+  model              String // modelo de IA usado
+  promptVersion      String
+  reviewedByHuman    Boolean   @default(false)
+  reviewedById       String?
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application  Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("application_screenings")
+}
+
+// Vetor semântico do candidato para busca e Talent Rediscovery (pgvector, 1536 dimensões; ADR-002).
+model CandidateEmbedding {
+  id             String                       @id @default(uuid())
+  organizationId String
+  candidateId    String                       @unique
+  embedding      Unsupported("vector(1536)")?
+  model          String
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  candidate    Candidate    @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  // Índice HNSW entra com o Talent Rediscovery (F2); no piloto a busca exata basta.
+  @@index([organizationId])
+  @@map("candidate_embeddings")
+}

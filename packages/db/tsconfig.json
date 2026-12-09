@@ -1,0 +1,5 @@
+{
+  "extends": "@plugse/config/tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ES2022", "DOM"] },
+  "include": ["src/**/*.ts", "prisma.config.ts", "vitest.config.ts"]
+}
