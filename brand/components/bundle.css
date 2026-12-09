@@ -1,0 +1,80 @@
+/* Plugse — componentes de interface (CSS puro, usa os tokens de tokens.css) */
+.pl, .pl *{box-sizing:border-box}
+.pl{font-family:var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- Botão ---------- */
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:44px;padding:0 20px;border-radius:var(--radius-md);border:1.5px solid transparent;font:600 15px/1 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s, border-color .15s, color .15s}
+.pl-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pl-btn--primary{background:var(--accent);color:var(--on-accent)}
+.pl-btn--primary:hover{background:color-mix(in srgb, var(--accent) 88%, var(--ink))}
+.pl-btn--secondary{background:var(--surface);color:var(--ink);border-color:var(--ink-muted)}
+.pl-btn--secondary:hover{background:var(--surface-soft);border-color:var(--ink)}
+.pl-btn--ghost{background:transparent;color:var(--accent)}
+.pl-btn--ghost:hover{background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.pl-btn--danger{background:var(--danger);color:var(--on-accent)}
+.pl-btn--sm{height:36px;padding:0 14px;font-size:14px;border-radius:var(--radius-sm)}
+.pl-btn--icon{width:44px;padding:0}
+.pl-btn--sm.pl-btn--icon{width:36px}
+.pl-btn[disabled],.pl-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Campo ---------- */
+.pl-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pl-field__label{font:600 14px/20px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-field__control{display:flex;align-items:center;gap:var(--space-2);height:44px;padding:0 14px;background:var(--surface);border:1.5px solid var(--ink-muted);border-radius:var(--radius-sm);color:var(--ink)}
+.pl-field__control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.pl-field__control svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-field__control input,.pl-field__control select{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:inherit;font:400 15px/1 var(--font-sans, Inter, system-ui, sans-serif)}
+.pl-field__control input::placeholder{color:var(--ink-muted);opacity:1}
+.pl-field__control select{appearance:none;cursor:pointer}
+.pl-field__hint{font:400 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-field--error .pl-field__control{border-color:var(--danger)}
+.pl-field--error .pl-field__hint{color:var(--danger)}
+
+/* ---------- Selo (Badge) ---------- */
+.pl-badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:var(--radius-pill);font:600 12px/1 var(--font-sans, Inter, system-ui, sans-serif);white-space:nowrap;background:var(--surface-soft);color:var(--ink);border:1px solid var(--border)}
+.pl-badge__dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pl-badge--brand{background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--accent);border-color:transparent}
+.pl-badge--success{background:color-mix(in srgb, var(--success) 12%, var(--surface));color:var(--success);border-color:transparent}
+.pl-badge--danger{background:color-mix(in srgb, var(--danger) 12%, var(--surface));color:var(--danger);border-color:transparent}
+.pl-badge--navy{background:var(--brand-deep);color:#fff;border-color:transparent}
+.pl-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);font:500 12px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+
+/* ---------- Avatar ---------- */
+.pl-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-deep);color:#fff;font:700 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);overflow:hidden}
+.pl-avatar img{width:100%;height:100%;object-fit:cover}
+.pl-avatar--sm{width:28px;height:28px;font-size:11px}
+.pl-avatar--lg{width:56px;height:56px;font-size:20px}
+.pl-avatar--soft{background:var(--wave-3);color:var(--brand-navy)}
+
+/* ---------- Compatibilidade (MatchScore) ---------- */
+.pl-match{display:inline-flex;align-items:center;gap:var(--space-2);font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-match__bar{position:relative;width:64px;height:6px;border-radius:var(--radius-pill);background:var(--border);overflow:hidden}
+.pl-match__fill{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--brand-orange)}
+.pl-match__value{font:800 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);letter-spacing:-0.01em}
+.pl-match__label{font-weight:500;color:var(--ink-muted)}
+
+/* ---------- Cartão de candidato ---------- */
+.pl-cand{display:flex;flex-direction:column;gap:14px;padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.pl-cand__head{display:flex;align-items:center;gap:12px;min-width:0}
+.pl-cand__who{min-width:0;flex:1}
+.pl-cand__name{margin:0;font:700 16px/22px var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-cand__meta{margin:2px 0 0;font:400 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-cand__why{margin:0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-soft);font:400 13px/19px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-cand__why b{font-weight:600}
+.pl-cand__tags{display:flex;flex-wrap:wrap;gap:6px}
+.pl-cand__foot{display:flex;flex-wrap:wrap;row-gap:10px;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.pl-cand__actions{display:flex;gap:var(--space-2);margin-left:auto}
+.pl-cand--compact{gap:10px;padding:12px}
+.pl-cand--compact .pl-cand__name{font-size:14px;line-height:20px}
+.pl-cand--compact .pl-cand__meta{font-size:12px;line-height:16px}
+
+/* ---------- Kanban ---------- */
+.pl-board{display:flex;gap:var(--space-4);align-items:flex-start;overflow-x:auto;padding-bottom:4px}
+.pl-col{flex:0 0 248px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.pl-col__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:2px 4px 4px}
+.pl-col__title{margin:0;font:600 12px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.pl-col__count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--border);font:600 12px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-col__add{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:1.5px dashed var(--ink-muted);border-radius:var(--radius-md);background:transparent;color:var(--ink-muted);font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer}
+.pl-col__add:hover{color:var(--accent);border-color:var(--accent)}
+.pl-col--done .pl-col__title{color:var(--success)}

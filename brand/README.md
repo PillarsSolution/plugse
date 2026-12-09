@@ -1,4 +1,4 @@
-# Manual da Marca Plugse (v1.0, 09/12/2026)
+# Manual da Marca Plugse (v1.1, 09/12/2026)
 
 Links vivos (sempre a versão mais atual):
 - Design system Plugse: https://claude.ai/artifact/Mn6BSA7gYxsexbZT3sGYj8
@@ -82,7 +82,21 @@ Use a escala `space-1`…`space-12` e cantos arredondados generosos (`radius-md`
 - **Fotos:** mostre pessoas reais em contextos reais de trabalho, em PMEs, no comércio, na indústria e em escritórios, com diversidade. Nada de banco de imagem “corporativo” posado.
 - **Grafismo:** as ondas do símbolo podem aparecer em fundos, como arcos concêntricos nas cores das ondas.
 
+## Componentes
+
+Os componentes são CSS puro, em `components/bundle.css`, com classes `pl-*` que leem os tokens. Eles funcionam em qualquer stack (Next.js + Tailwind/shadcn no produto) e respeitam os temas claro e escuro. O primeiro conjunto tem:
+
+- **Botão** (`pl-btn`)
+- **Campo** (`pl-field`)
+- **Selo e tag** (`pl-badge`, `pl-tag`)
+- **Avatar** (`pl-avatar`)
+- **Compatibilidade** (`pl-match`)
+- **Cartão de candidato** (`pl-cand`)
+- **Kanban** (`pl-board`, `pl-col`)
+
+Coloque tudo dentro de um elemento `.pl` para herdar a fonte e a cor de texto.
+
 ## Pendências
 
 - Registro do nome no INPI (classe 42), domínio e perfis em redes sociais.
-- Os componentes de interface (botão, campo, cartão de candidato, kanban) virão na próxima etapa.
+- **Próximos componentes:** cartão de vaga, tabela, abas, modal, toast e navegação lateral.
