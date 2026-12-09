@@ -1,4 +1,4 @@
-# Manual da Marca Plugse (v1.1, 09/12/2026)
+# Manual da Marca Plugse (v1.2, 09/12/2026)
 
 Links vivos (sempre a versão mais atual):
 - Design system Plugse: https://claude.ai/artifact/Mn6BSA7gYxsexbZT3sGYj8
@@ -84,7 +84,7 @@ Use a escala `space-1`…`space-12` e cantos arredondados generosos (`radius-md`
 
 ## Componentes
 
-Os componentes são CSS puro, em `components/bundle.css`, com classes `pl-*` que leem os tokens. Eles funcionam em qualquer stack (Next.js + Tailwind/shadcn no produto) e respeitam os temas claro e escuro. O primeiro conjunto tem:
+Os componentes são CSS puro, em `components/bundle.css`, com classes `pl-*` que leem os tokens. Eles funcionam em qualquer stack (Next.js + Tailwind/shadcn no produto) e respeitam os temas claro e escuro. O conjunto atual tem:
 
 - **Botão** (`pl-btn`)
 - **Campo** (`pl-field`)
@@ -93,10 +93,16 @@ Os componentes são CSS puro, em `components/bundle.css`, com classes `pl-*` que
 - **Compatibilidade** (`pl-match`)
 - **Cartão de candidato** (`pl-cand`)
 - **Kanban** (`pl-board`, `pl-col`)
+- **Cartão de vaga** (`pl-job`)
+- **Tabela** (`pl-table`)
+- **Abas e seletor segmentado** (`pl-tabs`, `pl-seg`)
+- **Modal** (`pl-modal`)
+- **Aviso** (`pl-toast`)
+- **Navegação lateral** (`pl-nav`)
 
 Coloque tudo dentro de um elemento `.pl` para herdar a fonte e a cor de texto.
 
 ## Pendências
 
 - Registro do nome no INPI (classe 42), domínio e perfis em redes sociais.
-- **Próximos componentes:** cartão de vaga, tabela, abas, modal, toast e navegação lateral.
+- **Próximos componentes:** filtros, paginação, estado vazio, upload de currículo e página pública da vaga.

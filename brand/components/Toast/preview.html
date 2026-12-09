@@ -1,0 +1,23 @@
+<!-- @dsCard group="Sobreposições" height=200 subtitle="Avisos rápidos depois de uma ação" -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:var(--surface)}
+.stage{padding:24px;display:flex;flex-direction:column;gap:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cap{margin:0 0 -8px;font:600 12px/16px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+
+</style>
+</head>
+<body>
+<div class="pl stage">
+
+<div class="pl-toast pl-toast--success" role="status"><span class="pl-toast__icon"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span class="pl-toast__msg">Vaga publicada em 8 canais.</span><button class="pl-toast__action">Ver vaga</button></div>
+<div class="pl-toast pl-toast--info" role="status"><span class="pl-toast__icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="pl-toast__msg">3 novos candidatos combinam com a vaga.</span><button class="pl-toast__action">Ver</button></div>
+<div class="pl-toast pl-toast--danger" role="alert"><span class="pl-toast__icon"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="pl-toast__msg">Ana Souza foi reprovada.</span><button class="pl-toast__action">Desfazer</button></div>
+</div>
+</body>
+</html>
