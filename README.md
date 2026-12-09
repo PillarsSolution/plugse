@@ -17,7 +17,11 @@ pnpm build
 
 - `apps/web` — app Next.js (App Router, TypeScript strict).
 - `packages/config` — configurações compartilhadas de TypeScript e ESLint.
-
+- `docs/mvp.md` — escopo do piloto (o que está sendo construído agora).
+- `docs/adr/` — decisões de arquitetura (ADR-001: módulos ligados por plano).
+- `AGENTS.md` — regras para agentes de código (Claude Code, Antigravity). `CLAUDE.md` aponta para ele.
 - `brand/` — marca v1.0: logos (SVG em curvas e PNG), `tokens.json` do design system, manual da marca (`brand/README.md`) e o gerador dos logos (`brand/scripts/logo.py`).
 
-Documentação de produto (PRD, modelo financeiro) fica no Google Drive, pasta "PlugSE - ATS".
+Backlog: milestones e issues do GitHub (F0 Fundação, F1 Piloto, F2 Tração, F3 Diferenciação).
+
+Documentação de estratégia (PRD completo, mercado, modelo financeiro) fica no Google Drive, pasta "PlugSE - ATS".
