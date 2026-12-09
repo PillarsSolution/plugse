@@ -28,7 +28,7 @@ Cobrança no piloto é manual (link Asaas/Pix); o módulo de billing é da F2.
 - Desenvolvimento: Fernando com agentes de IA (Claude Code e Antigravity). Ver `AGENTS.md`.
 - WhatsApp API fora do piloto.
 - Arquitetura modular por plano: `docs/adr/001-arquitetura-modular.md`.
-- Provedor de IA e banco: issue #3 (recomendação: Gemini atrás de interface; Neon + Better Auth).
+- Provedor de IA, banco e login: `docs/adr/002-ia-e-banco.md` (Gemini atrás de interface; Neon; Better Auth).
 
 ## Backlog
 
