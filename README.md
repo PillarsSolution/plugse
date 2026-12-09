@@ -13,6 +13,8 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm build
 ```
 
+O CI (GitHub Actions, `.github/workflows/ci.yml`) roda formatação, lint, typecheck, testes e build em todo PR e em push na `main`. A validação do schema Prisma entra junto com o `packages/db` (#4).
+
 ## Estrutura
 
 - `apps/web` — app Next.js (App Router, TypeScript strict).
