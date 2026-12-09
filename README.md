@@ -2,8 +2,21 @@
 
 ATS com IA para PMEs brasileiras e consultorias de RH. "Gente certa, vaga certa."
 
+## Como rodar
+
+Requisitos: Node 22 e pnpm 10 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm dev          # app em http://localhost:3000
+pnpm lint && pnpm typecheck && pnpm test
+pnpm build
+```
+
 ## Estrutura
 
+- `apps/web` — app Next.js (App Router, TypeScript strict).
+- `packages/config` — configurações compartilhadas de TypeScript e ESLint.
 - `docs/mvp.md` — escopo do piloto (o que está sendo construído agora).
 - `docs/adr/` — decisões de arquitetura (ADR-001: módulos ligados por plano).
 - `AGENTS.md` — regras para agentes de código (Claude Code, Antigravity). `CLAUDE.md` aponta para ele.
