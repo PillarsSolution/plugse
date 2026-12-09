@@ -157,6 +157,85 @@ P['Sidebar']=('group="Navegação" height=520 subtitle="Menu principal do app"',
 <nav class="pl-nav" aria-label="Principal"><a class="pl-nav__logo" href="#"><img src="/_blob/31ec93a748ee245a9590069f2bdbcc0d" alt="Plugse"></a>{nv}
 <div class="pl-nav__foot"><span class="pl-avatar pl-avatar--sm pl-avatar--soft">FS</span><div><b>Fernando</b>Loja Centro</div></div></nav><div class="content"></div>""")
 
+# ---------- Tela completa: vaga com candidatos ----------
+rows2=[('AS','Ana Souza','Campinas · 4 km',92,'<span class="pl-badge pl-badge--brand">Nova</span>','há 2 h',False,True),
+('TF','Tainá Freitas','Campinas · 6 km',88,'<span class="pl-badge pl-badge--brand">Nova</span>','há 5 h',True,False),
+('JM','João Martins','Sumaré · 18 km',81,'<span class="pl-badge pl-badge--navy">Entrevista</span>','ontem',False,False),
+('LP','Lucas Pereira','Valinhos · 12 km',77,'<span class="pl-badge">Triagem</span>','há 3 dias',True,False),
+('RC','Rita Campos','Hortolândia · 22 km',74,'<span class="pl-badge">Teste prático</span>','há 4 dias',False,False),
+('BM','Bruno Melo','Paulínia · 25 km',69,'<span class="pl-badge">Triagem</span>','há 5 dias',True,False)]
+tb2=''.join(f'<tr{SEL if sel else ""}><td><input type="checkbox" class="pl-check" aria-label="Selecionar {n}"{" checked" if sel else ""}></td><td><div class="pl-table__person"><span class="pl-avatar pl-avatar--sm{" pl-avatar--soft" if soft else ""}">{i}</span><div><b>{n}</b><span>{m}</span></div></div></td><td>{match(v,False)}</td><td>{b}</td><td class="pl-num" style="color:var(--ink-muted)">{w}</td></tr>' for i,n,m,v,b,w,soft,sel in rows2)
+nav2=''
+for g,items in nav:
+    nav2+=f'<div class="pl-nav__group"><span class="pl-nav__label">{g}</span>'+''.join(f'<a class="pl-nav__item" href="#"{CUR if cur else ""}>{I[ic]}{t}'+(f'<span class="pl-nav__badge">{b}</span>' if b else '')+'</a>' for ic,t,b,cur in items)+'</div>'
+TCSS="""
+.stage{padding:0;display:block}
+.app{display:flex;width:1440px;height:900px;background:var(--surface-soft);overflow:hidden}
+.pl-nav{height:900px;flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:28px 32px;overflow:hidden}
+.crumb{margin:0;font:500 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)}
+.crumb a{color:var(--ink-muted);text-decoration:none}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.head h1{margin:0;display:flex;align-items:center;gap:12px;font:800 32px/38px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-0.02em;color:var(--ink)}
+.head .pl-job__meta{margin-top:8px}
+.acts{display:flex;gap:8px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.stat dt{font:600 12px/16px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.stat dd{margin:6px 0 0;font:800 28px/32px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-0.02em;color:var(--ink)}
+.stat dd small{font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:0;color:var(--ink-muted);margin-left:6px}
+.stat--reach{background:var(--brand-deep);border-color:var(--brand-deep)}
+.stat--reach dt{color:#CBD5E1}.stat--reach dd{color:#fff}.stat--reach dd small{color:#FDBA74}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+.list{min-width:0;display:flex;flex-direction:column;gap:14px}
+.tools{display:flex;align-items:center;gap:10px}
+.tools .pl-field{flex:1;max-width:320px}
+.tools .sp{flex:1}
+.panel{display:flex;flex-direction:column;gap:16px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.p-head{display:flex;align-items:center;gap:14px}
+.p-head h2{margin:0;font:700 20px/26px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+.p-head p{margin:2px 0 0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)}
+.why{margin:0;padding:14px 16px;border-radius:var(--radius-md);background:var(--surface-soft);display:flex;flex-direction:column;gap:10px}
+.why h3{margin:0;font:600 12px/16px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.why ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.why li{display:flex;gap:8px}
+.why li svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:var(--success);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)}
+.tl li{display:flex;gap:10px}
+.tl li::before{content:"";width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--wave-2);flex:none}
+.tl b{color:var(--ink);font-weight:600}
+.p-acts{margin-top:auto;display:flex;gap:8px}
+.p-acts .pl-btn{flex:1}
+.toastpos{position:absolute;right:32px;top:24px}
+"""
+TBODY=f"""<div class="app" style="position:relative">
+<nav class="pl-nav" aria-label="Principal"><a class="pl-nav__logo" href="#"><img src="/_blob/31ec93a748ee245a9590069f2bdbcc0d" alt="Plugse"></a>{nav2}
+<div class="pl-nav__foot"><span class="pl-avatar pl-avatar--sm pl-avatar--soft">FS</span><div><b>Fernando</b>Loja Centro</div></div></nav>
+<main class="main">
+<p class="crumb"><a href="#">Vagas</a> / Atendente de loja</p>
+<div class="head"><div><h1>Atendente de loja <span class="pl-badge pl-badge--success"><span class="pl-badge__dot"></span>Aberta</span></h1>
+<ul class="pl-job__meta"><li>{I['loc']}Campinas, SP</li><li>{I['case']}CLT · Presencial</li><li>{I['money']}R$ 2.200 + VT + VR</li><li>{I['clock']}Seg a sáb, 9h às 18h</li></ul></div>
+<div class="acts"><button class="pl-btn pl-btn--secondary">Editar vaga</button><button class="pl-btn pl-btn--primary">{I['waves']}Divulgar em mais canais</button></div></div>
+<dl class="stats"><div class="stat stat--reach"><dt>Alcance</dt><dd>3.412<small>pessoas em 8 canais</small></dd></div><div class="stat"><dt>Candidatos</dt><dd>48<small>+3 hoje</small></dd></div><div class="stat"><dt>Combinam</dt><dd>12<small>acima de 80%</small></dd></div><div class="stat"><dt>Entrevistas</dt><dd>4<small>2 esta semana</small></dd></div></dl>
+<div class="pl-tabs" role="tablist"><button class="pl-tab" role="tab" aria-selected="true">Candidatos <span class="pl-tab__count">48</span></button><button class="pl-tab" role="tab" aria-selected="false">Funil</button><button class="pl-tab" role="tab" aria-selected="false">Divulgação <span class="pl-tab__count">8</span></button><button class="pl-tab" role="tab" aria-selected="false">Detalhes da vaga</button></div>
+<div class="work"><section class="list">
+<div class="tools"><label class="pl-field"><span class="pl-field__control">{I['search']}<input placeholder="Buscar candidato" aria-label="Buscar candidatos"></span></label>
+<div class="pl-seg"><button aria-pressed="true">Todos</button><button aria-pressed="false">Acima de 80%</button></div><span class="sp"></span>
+<div class="pl-seg"><button aria-pressed="true">Lista</button><button aria-pressed="false">Kanban</button></div></div>
+<div class="pl-table-wrap"><table class="pl-table"><thead><tr><th style="width:44px"><input type="checkbox" class="pl-check" aria-label="Selecionar todos"></th><th>Candidato</th><th>Compatibilidade</th><th>Etapa</th><th class="pl-num">Candidatou-se</th></tr></thead><tbody>{tb2}</tbody></table></div>
+</section>
+<aside class="panel" aria-label="Candidato selecionado">
+<div class="p-head"><span class="pl-avatar pl-avatar--lg">AS</span><div><h2>Ana Souza</h2><p>Campinas, SP · disponível já</p></div></div>
+{match(92)}
+<div class="why"><h3>Por que combina</h3><ul><li>{ck}3 anos como atendente em loja de varejo</li><li>{ck}Mora a 4 km da loja, a 15 min de ônibus</li><li>{ck}Pode trabalhar aos sábados</li></ul></div>
+<div class="pl-cand__tags"><span class="pl-tag">Atendimento</span><span class="pl-tag">Caixa</span><span class="pl-tag">Ensino médio</span></div>
+<ul class="tl"><li><span><b>Candidatou-se</b> pelo Indeed · há 2 h</span></li><li><span><b>Respondeu a triagem</b> em 3 min · há 1 h</span></li></ul>
+<div class="p-acts"><button class="pl-btn pl-btn--secondary">Reprovar</button><button class="pl-btn pl-btn--primary">Avançar</button></div>
+</aside></div>
+</main>
+</div>"""
+P['TelaVaga']=('page group="Telas" height=900 width=1440 subtitle="Vaga com seus candidatos: tela de referência do app"',TCSS,TBODY)
+
 for name,(marker,css,body) in P.items():
     open(f'{B}/{name}/preview.html','w').write(f'<!-- @dsCard {marker} -->\n'+HEAD%(css,body))
 print('ok')

@@ -1,4 +1,4 @@
-# Manual da Marca Plugse (v1.2, 09/12/2026)
+# Manual da Marca Plugse (v1.3, 09/12/2026)
 
 Links vivos (sempre a versão mais atual):
 - Design system Plugse: https://claude.ai/artifact/Mn6BSA7gYxsexbZT3sGYj8
@@ -99,6 +99,8 @@ Os componentes são CSS puro, em `components/bundle.css`, com classes `pl-*` que
 - **Modal** (`pl-modal`)
 - **Aviso** (`pl-toast`)
 - **Navegação lateral** (`pl-nav`)
+
+A tela de referência **Vaga com candidatos** (componente `TelaVaga`) mostra o conjunto montado.
 
 Coloque tudo dentro de um elemento `.pl` para herdar a fonte e a cor de texto.
 
