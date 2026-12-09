@@ -42,19 +42,19 @@ O PRD V1.5 descreve 14 módulos e uma escada de planos (Start, Essencial, Pro IA
 
 ## Módulos iniciais
 
-| Chave | Módulo do PRD | Fase |
-| --- | --- | --- |
-| `core` | Conta, vagas (M1 básico), candidatura (M2 web), Kanban (M4 básico) | F0–F1 |
-| `triagem-ia` | M3 triagem explicável | F1 |
-| `feedback-auto` | M4 retorno automático | F1 |
-| `multipost` | M1 feed XML e importação CSV | F2 |
-| `banco-talentos` | M11 + Talent Rediscovery | F2 |
-| `agendamento` | M10 | F2 |
-| `scorecards` | M5 | F2 |
-| `onboarding` | M6 | F2 |
-| `whatsapp` | M2 conversacional + avisos | F2 |
-| `billing` | M12 (plataforma, não vendido) | F2 |
-| `bpo` | Multi-CNPJ, webhooks, relatórios | F3 |
+| Chave            | Módulo do PRD                                                      | Fase  |
+| ---------------- | ------------------------------------------------------------------ | ----- |
+| `core`           | Conta, vagas (M1 básico), candidatura (M2 web), Kanban (M4 básico) | F0–F1 |
+| `triagem-ia`     | M3 triagem explicável                                              | F1    |
+| `feedback-auto`  | M4 retorno automático                                              | F1    |
+| `multipost`      | M1 feed XML e importação CSV                                       | F2    |
+| `banco-talentos` | M11 + Talent Rediscovery                                           | F2    |
+| `agendamento`    | M10                                                                | F2    |
+| `scorecards`     | M5                                                                 | F2    |
+| `onboarding`     | M6                                                                 | F2    |
+| `whatsapp`       | M2 conversacional + avisos                                         | F2    |
+| `billing`        | M12 (plataforma, não vendido)                                      | F2    |
+| `bpo`            | Multi-CNPJ, webhooks, relatórios                                   | F3    |
 
 Módulos da F3 (DISC e desafio, pesos, calibrador, TurboMatch, régua anti-churn) entram no catálogo quando forem construídos.
 
