@@ -1,0 +1,60 @@
+/* Gerado por `pnpm --filter @plugse/ui tokens` a partir de brand/tokens.json. Não edite à mão. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --surface: #FFFFFF;
+  --surface-soft: #FFF9F5;
+  --ink: #0B1F3A;
+  --ink-muted: #52525B;
+  --border: #E4E4E7;
+  --brand-navy: #0B1F3A;
+  --brand-deep: #0B1F3A;
+  --brand-orange: #EA580C;
+  --wave-2: #F08A55;
+  --wave-3: #F6B492;
+  --accent: #C2410C;
+  --on-accent: #FFFFFF;
+  --success: #15803D;
+  --danger: #B91C1C;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0B1F3A;
+  --surface-soft: #12294A;
+  --ink: #F8FAFC;
+  --ink-muted: #CBD5E1;
+  --border: #1E3354;
+  --brand-navy: #0B1F3A;
+  --brand-deep: #1E3A66;
+  --brand-orange: #FB923C;
+  --wave-2: #FDBA74;
+  --wave-3: #FED7AA;
+  --accent: #FB923C;
+  --on-accent: #0B1F3A;
+  --success: #4ADE80;
+  --danger: #F87171;
+}
+
+:root {
+  --font-display: var(--pl-font-display, "Plus Jakarta Sans", system-ui, sans-serif);
+  --font-sans: var(--pl-font-sans, Inter, system-ui, sans-serif);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-12: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
+
+.pl-type-display { font: 800 56px/60px var(--font-display); letter-spacing: -0.02em; }
+.pl-type-h1 { font: 800 40px/46px var(--font-display); letter-spacing: -0.02em; }
+.pl-type-h2 { font: 700 28px/34px var(--font-display); }
+.pl-type-h3 { font: 700 20px/28px var(--font-display); }
+.pl-type-body { font: 400 16px/24px var(--font-sans); }
+.pl-type-body-sm { font: 400 14px/20px var(--font-sans); }
+.pl-type-label { font: 600 12px/16px var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; }

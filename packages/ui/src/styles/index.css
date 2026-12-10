@@ -1,0 +1,4 @@
+/* Estilos do Plugse: tokens da marca, componentes pl-* e ajustes do pacote. */
+@import "./tokens.css";
+@import "./components.css";
+@import "./ui.css";
