@@ -1,7 +1,9 @@
 // Empresa, equipe e convites (issue #6). Toda função recebe o Prisma por parâmetro para ser testável.
-// Toda consulta a dados da empresa filtra por organizationId.
+// Funções dentro de uma empresa recebem o cliente com empresa (withOrganization, issue #7).
+// As que recebem o PrismaClient sem empresa acontecem antes de haver empresa (cadastro, convite
+// por token) e filtram pelo usuário ou pelo token.
 
-import type { PrismaClient } from "@plugse/db";
+import type { PrismaClient, TenantPrismaClient } from "@plugse/db";
 import { isValidCnpj, normalizeCnpj } from "./cnpj";
 import {
   generateInvitationToken,
@@ -35,21 +37,35 @@ export interface ActiveMembership {
   organization: { id: string; name: string; slug: string };
 }
 
-/**
- * Empresa ativa do usuário. No piloto cada pessoa está em uma empresa; com várias,
- * vale a mais antiga até a troca de empresa da issue #7.
- */
-export async function getActiveMembership(
+/** Empresas de que o usuário participa, da mais antiga para a mais nova. */
+export async function listMemberships(
   prisma: PrismaClient,
   userId: string,
-): Promise<ActiveMembership | null> {
-  const m = await prisma.membership.findFirst({
+): Promise<ActiveMembership[]> {
+  const rows = await prisma.membership.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
     include: { organization: { select: { id: true, name: true, slug: true } } },
   });
-  if (!m) return null;
-  return { membershipId: m.id, userId: m.userId, role: m.role, organization: m.organization };
+  return rows.map((m) => ({
+    membershipId: m.id,
+    userId: m.userId,
+    role: m.role,
+    organization: m.organization,
+  }));
+}
+
+/**
+ * Empresa ativa: a escolhida na sessão, se a pessoa ainda fizer parte dela;
+ * senão, a mais antiga. Sem empresa, null.
+ */
+export function pickActiveMembership(
+  memberships: readonly ActiveMembership[],
+  activeOrganizationId?: string | null,
+): ActiveMembership | null {
+  return (
+    memberships.find((m) => m.organization.id === activeOrganizationId) ?? memberships[0] ?? null
+  );
 }
 
 export interface CreateOrganizationInput {
@@ -105,15 +121,14 @@ export async function createOrganizationForUser(
   });
 }
 
-export async function getTeam(prisma: PrismaClient, organizationId: string, now = new Date()) {
+export async function getTeam(db: TenantPrismaClient, now = new Date()) {
   const [members, invitations] = await Promise.all([
-    prisma.membership.findMany({
-      where: { organizationId },
+    db.membership.findMany({
       orderBy: { createdAt: "asc" },
       include: { user: { select: { id: true, name: true, email: true } } },
     }),
-    prisma.invitation.findMany({
-      where: { organizationId, acceptedAt: null, revokedAt: null, expiresAt: { gt: now } },
+    db.invitation.findMany({
+      where: { acceptedAt: null, revokedAt: null, expiresAt: { gt: now } },
       orderBy: { createdAt: "desc" },
       select: { id: true, email: true, role: true, expiresAt: true, createdAt: true },
     }),
@@ -131,22 +146,22 @@ export interface InviteInput {
  * Cria um convite e devolve o token (que só existe aqui e no e-mail).
  * Convidar de novo o mesmo e-mail cancela o convite anterior.
  */
-export async function inviteMember(prisma: PrismaClient, actor: Actor, input: InviteInput) {
+export async function inviteMember(db: TenantPrismaClient, actor: Actor, input: InviteInput) {
   const now = input.now ?? new Date();
   const email = normalizeEmail(input.email);
   if (!isValidEmail(email)) throw new TeamError("INVALID_INPUT", "Informe um e-mail válido.");
   if (!canInvite(actor.role, input.role)) throw new TeamError("FORBIDDEN");
 
-  const alreadyMember = await prisma.membership.findFirst({
-    where: { organizationId: actor.organizationId, user: { email } },
+  const alreadyMember = await db.membership.findFirst({
+    where: { user: { email } },
     select: { id: true },
   });
   if (alreadyMember) throw new TeamError("ALREADY_MEMBER");
 
   const token = generateInvitationToken();
-  const invitation = await prisma.$transaction(async (tx) => {
+  const invitation = await db.$transaction(async (tx) => {
     await tx.invitation.updateMany({
-      where: { organizationId: actor.organizationId, email, acceptedAt: null, revokedAt: null },
+      where: { email, acceptedAt: null, revokedAt: null },
       data: { revokedAt: now },
     });
     return tx.invitation.create({
@@ -165,19 +180,14 @@ export async function inviteMember(prisma: PrismaClient, actor: Actor, input: In
 }
 
 export async function revokeInvitation(
-  prisma: PrismaClient,
+  db: TenantPrismaClient,
   actor: Actor,
   invitationId: string,
   now = new Date(),
 ) {
   if (!canManageInvitations(actor.role)) throw new TeamError("FORBIDDEN");
-  const { count } = await prisma.invitation.updateMany({
-    where: {
-      id: invitationId,
-      organizationId: actor.organizationId,
-      acceptedAt: null,
-      revokedAt: null,
-    },
+  const { count } = await db.invitation.updateMany({
+    where: { id: invitationId, acceptedAt: null, revokedAt: null },
     data: { revokedAt: now },
   });
   if (count === 0) throw new TeamError("INVITATION_NOT_FOUND");
@@ -256,29 +266,27 @@ export async function acceptInvitation(prisma: PrismaClient, input: AcceptInput)
   });
 }
 
-async function findMember(prisma: PrismaClient, actor: Actor, membershipId: string) {
-  const target = await prisma.membership.findFirst({
-    where: { id: membershipId, organizationId: actor.organizationId },
-  });
+async function findMember(db: TenantPrismaClient, membershipId: string) {
+  const target = await db.membership.findFirst({ where: { id: membershipId } });
   if (!target) throw new TeamError("MEMBER_NOT_FOUND");
   return target;
 }
 
 export async function changeMemberRole(
-  prisma: PrismaClient,
+  db: TenantPrismaClient,
   actor: Actor,
   membershipId: string,
   role: Role,
 ) {
-  const target = await findMember(prisma, actor, membershipId);
+  const target = await findMember(db, membershipId);
   if (!canChangeRole(actor.role, target.role, role)) throw new TeamError("FORBIDDEN");
-  return prisma.membership.update({ where: { id: target.id }, data: { role } });
+  return db.membership.update({ where: { id: target.id }, data: { role } });
 }
 
-export async function removeMember(prisma: PrismaClient, actor: Actor, membershipId: string) {
-  const target = await findMember(prisma, actor, membershipId);
+export async function removeMember(db: TenantPrismaClient, actor: Actor, membershipId: string) {
+  const target = await findMember(db, membershipId);
   if (!canRemoveMember(actor.role, target.role, target.userId === actor.userId)) {
     throw new TeamError("FORBIDDEN");
   }
-  await prisma.membership.delete({ where: { id: target.id } });
+  await db.membership.delete({ where: { id: target.id } });
 }

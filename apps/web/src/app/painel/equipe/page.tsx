@@ -1,6 +1,5 @@
-import { getPrisma } from "@plugse/db";
 import type { Metadata } from "next";
-import { requireMembership } from "@/auth/sessao";
+import { getOrgContext } from "@/platform/org-context";
 import { ActionForm } from "@/components/action-form";
 import {
   ASSIGNABLE_ROLES,
@@ -27,8 +26,8 @@ const dateFmt = new Intl.DateTimeFormat("pt-BR", {
 });
 
 export default async function EquipePage() {
-  const { actor } = await requireMembership();
-  const { members, invitations } = await getTeam(getPrisma(), actor.organizationId);
+  const { actor, db } = await getOrgContext();
+  const { members, invitations } = await getTeam(db);
   const invitable = ASSIGNABLE_ROLES.filter((r) => canInvite(actor.role, r));
   const manageInvites = canManageInvitations(actor.role);
 
