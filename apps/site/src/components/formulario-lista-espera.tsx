@@ -31,10 +31,10 @@ export function FormularioListaEspera() {
       <Field label="Nome" error={erros.nome}>
         <input name="nome" autoComplete="name" required />
       </Field>
-      <Field label="E-mail de trabalho" error={erros.email}>
+      <Field className="metade" label="E-mail de trabalho" error={erros.email}>
         <input name="email" type="email" autoComplete="email" required />
       </Field>
-      <Field label="WhatsApp ou telefone (opcional)" error={erros.telefone}>
+      <Field className="metade" label="WhatsApp ou telefone (opcional)" error={erros.telefone}>
         <input name="telefone" type="tel" autoComplete="tel" />
       </Field>
       <Field label="Empresa" error={erros.empresa}>
@@ -49,7 +49,7 @@ export function FormularioListaEspera() {
         ))}
         {erros.perfil && <span role="alert">{erros.perfil}</span>}
       </fieldset>
-      <Field label="Tamanho da empresa" error={erros.tamanho}>
+      <Field className="metade" label="Tamanho da empresa" error={erros.tamanho}>
         <select name="tamanho" defaultValue="" required>
           <option value="" disabled>
             Escolha
@@ -61,7 +61,7 @@ export function FormularioListaEspera() {
           ))}
         </select>
       </Field>
-      <Field label="Vagas abertas por mês (opcional)" error={erros.vagasPorMes}>
+      <Field className="metade" label="Vagas abertas por mês (opcional)" error={erros.vagasPorMes}>
         <select name="vagasPorMes" defaultValue="">
           <option value="">Prefiro não dizer</option>
           {OPCOES.vagasPorMes.map((o) => (

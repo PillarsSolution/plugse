@@ -48,3 +48,17 @@ describe("Home", () => {
     expect(caixa.required).toBe(true);
   });
 });
+
+describe("Mundo", () => {
+  it("sem os arquivos do filme, mostra o hero estático com o CTA", async () => {
+    const { MUNDO, configMundo } = await import("@/conteudo/mundo");
+    expect(MUNDO.pronto).toBe(false);
+    render(<Home />);
+    expect(
+      screen.getAllByRole("link", { name: "Entrar na lista de espera" }).length,
+    ).toBeGreaterThan(0);
+    const cfg = configMundo();
+    expect(cfg.connectors).toHaveLength(cfg.sections.length - 1);
+    expect(cfg.sections.at(-1)?.cta?.primary.href).toBe("#lista-de-espera");
+  });
+});

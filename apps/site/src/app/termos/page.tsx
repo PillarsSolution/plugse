@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Termos de Uso" };
 // RASCUNHO para revisão jurídica (issue #43). Não publique em produção sem essa revisão.
 export default function Termos() {
   return (
-    <article className="site-secao site-texto">
+    <article className="site-texto">
       <p className="site-aviso">Rascunho em revisão jurídica.</p>
       <h1>Termos de Uso do site</h1>
       <p>

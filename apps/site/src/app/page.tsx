@@ -1,13 +1,12 @@
 import { buttonClass } from "@plugse/ui";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormularioListaEspera } from "@/components/formulario-lista-espera";
+import { Mundo } from "@/components/mundo";
+import { MUNDO } from "@/conteudo/mundo";
 import {
   COMO_FUNCIONA,
   CONFIANCA,
-  CTA_PRINCIPAL,
-  HERO,
   LISTA_ESPERA,
   PARA_QUEM,
   PERGUNTAS,
@@ -15,119 +14,136 @@ import {
   PROBLEMA,
 } from "@/conteudo/site";
 
-// Modelo estrutural (issue #43): seções, textos e lista de espera. O visual fica com a equipe de design.
 export default function Home() {
   return (
     <>
-      <section className="site-secao site-hero" aria-labelledby="hero-titulo">
-        <div>
-          <h1 id="hero-titulo">{HERO.titulo}</h1>
-          <p>{HERO.subtitulo}</p>
-          <div className="site-acoes">
-            <Link href="#lista-de-espera" className={buttonClass()}>
-              {CTA_PRINCIPAL}
-            </Link>
-            <Link href="#como-funciona" className={buttonClass({ variant: "ghost" })}>
-              {HERO.linkSecundario}
-            </Link>
-          </div>
-        </div>
-        <Image
-          src="/tela-vaga-com-candidatos.png"
-          alt={HERO.imagemAlt}
-          width={1440}
-          height={900}
-          priority
-        />
-      </section>
+      <div id={MUNDO.pronto ? "como-funciona" : undefined}>
+        <Mundo />
+      </div>
 
-      <section className="site-secao" aria-labelledby="problema-titulo">
+      <section className="bloco bloco--problema" aria-labelledby="problema-titulo">
         <h2 id="problema-titulo">{PROBLEMA.titulo}</h2>
         <p>{PROBLEMA.texto}</p>
       </section>
 
-      <section id="como-funciona" className="site-secao" aria-labelledby="como-titulo">
-        <h2 id="como-titulo">{COMO_FUNCIONA.titulo}</h2>
-        <ol className="site-grade">
-          {COMO_FUNCIONA.passos.map((p) => (
-            <li key={p.titulo}>
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {!MUNDO.pronto && (
+        <section id="como-funciona" className="bloco" aria-labelledby="como-titulo">
+          <h2 id="como-titulo">{COMO_FUNCIONA.titulo}</h2>
+          <ol className="passos">
+            {COMO_FUNCIONA.passos.map((p) => (
+              <li key={p.titulo}>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-      <section id="para-quem" className="site-secao" aria-labelledby="para-quem-titulo">
+      <section id="para-quem" className="bloco" aria-labelledby="para-quem-titulo">
         <h2 id="para-quem-titulo">{PARA_QUEM.titulo}</h2>
-        <ul className="site-grade">
+        <div className="publicos">
           {PARA_QUEM.publicos.map((p) => (
-            <li key={p.titulo}>
+            <div key={p.titulo} className="publico">
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
-      <section className="site-secao" aria-labelledby="confianca-titulo">
+      <section className="bloco bloco--confianca" aria-labelledby="confianca-titulo">
         <h2 id="confianca-titulo">{CONFIANCA.titulo}</h2>
-        <ul className="site-grade">
+        <dl className="garantias">
           {CONFIANCA.itens.map((i) => (
-            <li key={i.titulo}>
-              <h3>{i.titulo}</h3>
-              <p>{i.texto}</p>
-            </li>
+            <div key={i.titulo}>
+              <dt>{i.titulo}</dt>
+              <dd>{i.texto}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </section>
 
-      <section id="planos" className="site-secao" aria-labelledby="planos-titulo">
+      <section id="planos" className="bloco" aria-labelledby="planos-titulo">
         <h2 id="planos-titulo">{PLANOS.titulo}</h2>
-        <p>{PLANOS.texto}</p>
-        <ul className="site-grade">
-          {PLANOS.lista.map((p) => (
-            <li key={p.chave} data-plano={p.chave}>
-              <h3>{p.nome}</h3>
-              <p>{p.paraQuem}</p>
-              <p className="site-preco">{PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}</p>
-              <ul>
-                <li>{p.vagasAtivas}</li>
-                <li>{p.triagens}</li>
-                <li>
-                  {p.retornoAutomatico
-                    ? "Retorno automático por e-mail"
-                    : "Retorno por e-mail feito à mão"}
-                </li>
-              </ul>
-              <Link
-                href={`?plano=${p.chave}#lista-de-espera`}
-                className={buttonClass({ variant: "secondary" })}
-                scroll={false}
-              >
-                {CTA_PRINCIPAL}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <p className="bloco__intro">{PLANOS.texto}</p>
+        <div className="planos" role="region" aria-label="Comparação dos planos" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <td />
+                {PLANOS.lista.map((p) => (
+                  <th key={p.chave} scope="col" data-plano={p.chave}>
+                    <span className="planos__nome">{p.nome}</span>
+                    <span className="planos__para">{p.paraQuem}</span>
+                    <span className="planos__preco">
+                      {PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Vagas ativas</th>
+                {PLANOS.lista.map((p) => (
+                  <td key={p.chave}>{p.vagasAtivas}</td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Triagens com IA</th>
+                {PLANOS.lista.map((p) => (
+                  <td key={p.chave}>{p.triagens}</td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Retorno automático por e-mail</th>
+                {PLANOS.lista.map((p) => (
+                  <td key={p.chave}>{p.retornoAutomatico ? "Incluído" : "Não incluído"}</td>
+                ))}
+              </tr>
+              <tr>
+                <td />
+                {PLANOS.lista.map((p) => (
+                  <td key={p.chave} data-plano={p.chave}>
+                    <Link
+                      href={`?plano=${p.chave}#lista-de-espera`}
+                      className={buttonClass({ variant: "secondary", size: "sm" })}
+                      scroll={false}
+                      aria-label={`Entrar na lista de espera com o plano ${p.nome}`}
+                    >
+                      Escolher {p.nome}
+                    </Link>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section id="lista-de-espera" className="site-secao" aria-labelledby="lista-titulo">
-        <h2 id="lista-titulo">{LISTA_ESPERA.titulo}</h2>
-        <p>{LISTA_ESPERA.texto}</p>
-        <Suspense>
-          <FormularioListaEspera />
-        </Suspense>
+      <section id="lista-de-espera" className="espera" aria-labelledby="lista-titulo">
+        <div className="espera__texto">
+          <h2 id="lista-titulo">{LISTA_ESPERA.titulo}</h2>
+          <p>{LISTA_ESPERA.texto}</p>
+        </div>
+        <div className="espera__form">
+          <Suspense>
+            <FormularioListaEspera />
+          </Suspense>
+        </div>
       </section>
 
-      <section id="perguntas" className="site-secao" aria-labelledby="perguntas-titulo">
+      <section id="perguntas" className="bloco" aria-labelledby="perguntas-titulo">
         <h2 id="perguntas-titulo">Perguntas frequentes</h2>
-        {PERGUNTAS.map((q) => (
-          <details key={q.pergunta}>
-            <summary>{q.pergunta}</summary>
-            <p>{q.resposta}</p>
-          </details>
-        ))}
+        <div className="perguntas">
+          {PERGUNTAS.map((q) => (
+            <details key={q.pergunta}>
+              <summary>{q.pergunta}</summary>
+              <p>{q.resposta}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </>
   );
