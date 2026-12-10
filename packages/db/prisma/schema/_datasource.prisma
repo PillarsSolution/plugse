@@ -1,0 +1,9 @@
+// Configuração comum. Cada módulo tem seu próprio arquivo .prisma nesta pasta (ADR-001).
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
