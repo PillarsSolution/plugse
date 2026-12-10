@@ -1,46 +1,64 @@
 "use client";
 
+import { buttonClass } from "@plugse/ui";
 import { useActionState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { initialFormState, type FormState } from "@/lib/form-state";
+import s from "./action-form.module.css";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
-function SubmitButton({ label, variant }: { label: string; variant: string }) {
+function SubmitButton({
+  label,
+  variant,
+  small,
+}: {
+  label: string;
+  variant: Variant;
+  small: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={`pl-btn pl-btn--${variant}`} disabled={pending}>
+    <button
+      type="submit"
+      className={buttonClass({ variant, size: small ? "sm" : "md" })}
+      disabled={pending}
+    >
       {pending ? "Enviando..." : label}
     </button>
   );
 }
+
+type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 /** Formulário com server action, botão com estado de envio e mensagem de resultado. */
 export function ActionForm({
   action,
   submitLabel,
   variant = "primary",
-  className,
+  layout = "stack",
   children,
 }: {
   action: Action;
   submitLabel: string;
-  variant?: "primary" | "secondary" | "ghost" | "danger";
-  className?: string;
+  variant?: Variant;
+  /** stack: campos empilhados; inline: campos lado a lado; compact: botão pequeno em tabela. */
+  layout?: "stack" | "inline" | "compact";
   children?: ReactNode;
 }) {
   const [state, formAction] = useActionState(action, initialFormState);
+  const layoutClass = layout === "inline" ? s.inline : layout === "compact" ? s.compact : "";
   return (
-    <form action={formAction} className={className}>
+    <form action={formAction} className={`${s.form} ${layoutClass}`}>
       {children}
-      <SubmitButton label={submitLabel} variant={variant} />
+      <SubmitButton label={submitLabel} variant={variant} small={layout === "compact"} />
       {state.error && (
-        <p role="alert" className="pl-form__error">
+        <p role="alert" className={`${s.message} ${s.error}`}>
           {state.error}
         </p>
       )}
       {state.ok && (
-        <p role="status" className="pl-form__ok">
+        <p role="status" className={`${s.message} ${s.ok}`}>
           {state.ok}
         </p>
       )}

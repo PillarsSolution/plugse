@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/auth/sessao";
 import { ActionForm } from "@/components/action-form";
+import { AuthShell } from "@/components/auth-shell";
 import { listMemberships } from "@/modules/core/equipe/servico";
 import { createOrganizationAction } from "./actions";
 import { OrganizationFields } from "./slug-field";
@@ -14,8 +15,7 @@ export default async function BoasVindasPage() {
   if ((await listMemberships(getPrisma(), session.user.id)).length > 0) redirect("/painel");
 
   return (
-    <main className="pl pl-auth">
-      <h1>Boas-vindas ao Plugse</h1>
+    <AuthShell title="Boas-vindas ao Plugse">
       <p>
         Conte quem é você e qual é a sua empresa. Você será o proprietário da conta e poderá
         convidar sua equipe.
@@ -44,6 +44,6 @@ export default async function BoasVindasPage() {
           </span>
         </label>
       </ActionForm>
-    </main>
+    </AuthShell>
   );
 }

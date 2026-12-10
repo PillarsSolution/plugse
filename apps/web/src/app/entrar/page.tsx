@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/auth/sessao";
 import { ActionForm } from "@/components/action-form";
+import { AuthAlert, AuthShell } from "@/components/auth-shell";
 import { safeInternalPath } from "@/lib/app-url";
 import { sendMagicLinkAction } from "./actions";
 
@@ -21,17 +22,12 @@ export default async function EntrarPage({
   if (await getSession()) redirect(target);
 
   return (
-    <main className="pl pl-auth">
-      <h1>Entrar no Plugse</h1>
+    <AuthShell title="Entrar no Plugse">
       <p>
         Digite seu e-mail e enviamos um link de acesso. Não precisa de senha. Se ainda não tem
         conta, ela é criada no primeiro acesso.
       </p>
-      {erro && ERRORS[erro] && (
-        <p role="alert" className="pl-form__error">
-          {ERRORS[erro]}
-        </p>
-      )}
+      {erro && ERRORS[erro] && <AuthAlert>{ERRORS[erro]}</AuthAlert>}
       <ActionForm action={sendMagicLinkAction} submitLabel="Receber link de acesso">
         <input type="hidden" name="next" value={target} />
         <label className="pl-field">
@@ -41,6 +37,6 @@ export default async function EntrarPage({
           </span>
         </label>
       </ActionForm>
-    </main>
+    </AuthShell>
   );
 }
