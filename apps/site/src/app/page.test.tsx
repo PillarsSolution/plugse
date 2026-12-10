@@ -29,7 +29,9 @@ describe("Home", () => {
     const { container } = render(<Home />);
     const planos = container.querySelector("#planos")!;
     expect(within(planos as HTMLElement).queryByText(/R\$/)).toBeNull();
-    expect(within(planos as HTMLElement).getAllByText(PLANOS.precoOculto)).toHaveLength(4);
+    expect(within(planos as HTMLElement).getAllByText(PLANOS.precoOculto)).toHaveLength(
+      2 * PLANOS.lista.length,
+    );
   });
 
   it("cada plano leva à lista de espera com o plano escolhido", () => {

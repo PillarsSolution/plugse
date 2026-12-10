@@ -312,12 +312,9 @@
 /* Por que confiar */
 .bloco--confianca {
   max-width: none;
+  padding-inline: max(var(--margem), calc((100% - var(--largura)) / 2 + var(--margem)));
   background: var(--surface);
   border-block: 1px solid var(--border);
-}
-.bloco--confianca > * {
-  max-width: calc(var(--largura) - 2 * var(--margem));
-  margin-inline: auto;
 }
 .garantias {
   display: grid;
@@ -398,6 +395,61 @@
   font-weight: 600;
   font-size: 14px;
   color: var(--on-accent-soft);
+}
+
+.planos-lista {
+  display: none;
+}
+@media (max-width: 760px) {
+  .planos {
+    display: none;
+  }
+  .planos-lista {
+    display: grid;
+    gap: 0;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--ink);
+  }
+  .planos-lista > li {
+    padding: var(--space-6) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .planos-lista h3 {
+    font-size: 24px;
+  }
+  .planos-lista p {
+    margin-top: 4px;
+    color: var(--ink-muted);
+  }
+  .site .planos-lista .planos__preco {
+    margin-top: 10px;
+    color: var(--on-accent-soft);
+  }
+  .planos-lista ul {
+    margin: 12px 0 16px;
+    padding-left: 20px;
+    font-size: 15px;
+  }
+}
+
+/* Tela do produto */
+.tela {
+  margin: clamp(48px, 8vh, 88px) 0 0;
+}
+.tela img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--brand-navy) 35%, transparent);
+}
+.tela figcaption {
+  margin-top: var(--space-4);
+  font-size: 15px;
+  color: var(--ink-muted);
 }
 
 /* Lista de espera: o único bloco em azul-noite da página. */

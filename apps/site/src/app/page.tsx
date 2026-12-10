@@ -1,4 +1,5 @@
 import { buttonClass } from "@plugse/ui";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormularioListaEspera } from "@/components/formulario-lista-espera";
@@ -6,6 +7,7 @@ import { Mundo } from "@/components/mundo";
 import { MUNDO } from "@/conteudo/mundo";
 import {
   COMO_FUNCIONA,
+  HERO,
   CONFIANCA,
   LISTA_ESPERA,
   PARA_QUEM,
@@ -37,6 +39,18 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <figure className="tela">
+            <Image
+              src="/tela-vaga-com-candidatos.png"
+              alt={HERO.imagemAlt}
+              width={1440}
+              height={900}
+              sizes="(max-width: 1180px) 100vw, 1180px"
+            />
+            <figcaption>
+              Cada candidato com a nota e o motivo: pontos fortes, lacunas e o que perguntar.
+            </figcaption>
+          </figure>
         </section>
       )}
 
@@ -120,6 +134,27 @@ export default function Home() {
             </tbody>
           </table>
         </div>
+        <ul className="planos-lista">
+          {PLANOS.lista.map((p) => (
+            <li key={p.chave}>
+              <h3>{p.nome}</h3>
+              <p>{p.paraQuem}</p>
+              <p className="planos__preco">{PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}</p>
+              <ul>
+                <li>{p.vagasAtivas}</li>
+                <li>{p.triagens}</li>
+                <li>Retorno automático por e-mail{p.retornoAutomatico ? "" : ": não incluído"}</li>
+              </ul>
+              <Link
+                href={`?plano=${p.chave}#lista-de-espera`}
+                className={buttonClass({ variant: "secondary", size: "sm" })}
+                scroll={false}
+              >
+                Escolher {p.nome}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="lista-de-espera" className="espera" aria-labelledby="lista-titulo">
