@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["gru1"],
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm db:deploy && pnpm turbo run build --filter=@plugse/web",
+  "ignoreCommand": "node scripts/vercel-ignorar-build.mjs"
+}

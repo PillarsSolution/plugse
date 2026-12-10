@@ -1,7 +1,8 @@
+import { urlBase } from "./ambiente";
+
 /** Endereço público do app (links em e-mails). */
 export function appUrl(path: string): string {
-  const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-  return new URL(path, base).toString();
+  return new URL(path, urlBase()).toString();
 }
 
 /** Aceita só caminhos internos ("/painel"), nunca outro site ("//x.com", "https://..."). */
