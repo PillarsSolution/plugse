@@ -2,22 +2,22 @@
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "^generate"],
+      "dependsOn": ["^build", "^generate", "generate"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "lint": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "typecheck": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "test": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "generate": {
       "cache": false
@@ -30,6 +30,14 @@
     "BETTER_AUTH_URL",
     "BETTER_AUTH_SECRET",
     "RESEND_API_KEY",
-    "EMAIL_FROM"
+    "EMAIL_FROM",
+    "EMAIL_ALLOWLIST",
+    "ACESSO_TESTE_SENHA",
+    "DATABASE_URL_UNPOOLED",
+    "VERCEL_ENV",
+    "VERCEL_URL",
+    "VERCEL_BRANCH_URL",
+    "VERCEL_GIT_COMMIT_SHA",
+    "VERCEL_GIT_COMMIT_REF"
   ]
 }

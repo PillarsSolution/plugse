@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { urlBase } from "@/lib/ambiente";
 import { sendEmail } from "@/lib/email";
 import { magicLinkEmail } from "@/modules/core/equipe/emails";
 
@@ -13,7 +14,11 @@ export const MAGIC_LINK_TTL_SECONDS = 15 * 60;
 function createAuth() {
   return betterAuth({
     appName: "Plugse",
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: urlBase(),
+    // No preview, o mesmo deploy responde pelo endereço da branch e pelo do commit.
+    trustedOrigins: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+      .filter((host): host is string => Boolean(host))
+      .map((host) => `https://${host}`),
     secret: process.env.BETTER_AUTH_SECRET,
     database: prismaAdapter(getPrisma(), { provider: "postgresql" }),
     advanced: { database: { generateId: "uuid" } },

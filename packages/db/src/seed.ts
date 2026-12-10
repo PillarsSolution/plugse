@@ -7,7 +7,8 @@ import { DEFAULT_PIPELINE_STAGES, lgpdExpiry } from "./defaults";
 export const DEMO_ORG_SLUG = "empresa-demo";
 
 export async function seed(prisma: PrismaClient) {
-  if (process.env.APP_ENV === "production") {
+  const appEnv = process.env.APP_ENV?.trim().toLowerCase();
+  if (appEnv === "producao" || appEnv === "production") {
     throw new Error("Seed bloqueado em produção.");
   }
 
