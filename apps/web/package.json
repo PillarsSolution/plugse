@@ -12,25 +12,28 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@plugse/db": "workspace:*",
+    "@plugse/platform": "workspace:*",
+    "better-auth": "1.7.30",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@plugse/platform": "workspace:*",
-    "server-only": "0.0.1",
-    "@plugse/db": "workspace:*"
+    "resend": "6.43.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.5.1",
     "@plugse/config": "workspace:*",
+    "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.3",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "dotenv": "18.0.10",
     "eslint": "9.39.5",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.2",
-    "@testing-library/dom": "10.4.1"
+    "vitest": "5.1.2"
   }
 }
