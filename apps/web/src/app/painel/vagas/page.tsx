@@ -12,6 +12,7 @@ import {
   WORK_SCHEDULE_LABEL,
   type JobStatus,
 } from "@/modules/core/vagas/catalogo";
+import { jobPublicPath, jobQrPath } from "@/modules/core/vagas/link-curto";
 import { listOrganizationJobs, resolveActiveJobsLimit } from "@/modules/core/vagas/servico";
 import { getOrgContext } from "@/platform/org-context";
 import { requireModule } from "@/platform/server";
@@ -40,7 +41,7 @@ export default async function VagasPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  const { actor, db } = await getOrgContext();
+  const { actor, db, organization } = await getOrgContext();
   const entitlements = await requireModule("core");
   const params = await searchParams;
   const activeFilter = isJobStatus(params.status) ? params.status : undefined;
@@ -74,6 +75,13 @@ export default async function VagasPage({
               </>
             )}
           </span>
+          <Link
+            href={`/vagas/${organization.slug}`}
+            target="_blank"
+            className={buttonClass({ variant: "secondary" })}
+          >
+            Página de carreiras
+          </Link>
           {canManage && (
             <Link href="/painel/vagas/nova" className={buttonClass()}>
               Nova vaga
@@ -145,6 +153,10 @@ export default async function VagasPage({
                     ? "1 candidatura"
                     : `${job._count.applications} candidaturas`,
               },
+              {
+                icon: "chart",
+                text: job.viewsCount === 1 ? "1 visualização" : `${job.viewsCount} visualizações`,
+              },
             ];
 
             return (
@@ -173,6 +185,28 @@ export default async function VagasPage({
                 actions={
                   canManage ? (
                     <div className={s.cardActions}>
+                      {job.status === "PUBLISHED" && (
+                        <>
+                          <Link
+                            href={jobPublicPath(job, organization.slug)}
+                            target="_blank"
+                            className={buttonClass({ variant: "ghost", size: "sm" })}
+                          >
+                            Ver anúncio
+                          </Link>
+                          <a
+                            href={jobQrPath(job.shortCode, { download: true })}
+                            download={
+                              job.isConfidential
+                                ? `qr-vaga-${job.shortCode}.png`
+                                : `qr-vaga-${job.slug}.png`
+                            }
+                            className={buttonClass({ variant: "ghost", size: "sm" })}
+                          >
+                            QR Code (PNG)
+                          </a>
+                        </>
+                      )}
                       {job.status !== "CLOSED" && (
                         <Link
                           href={`/painel/vagas/${job.id}/editar`}

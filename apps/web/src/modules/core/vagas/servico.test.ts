@@ -11,7 +11,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { registry } from "@/modules";
 import type { Actor } from "@/modules/core/equipe/servico";
 import { CONFIDENTIAL_COMPANY_LABEL } from "./catalogo";
-import { getPublicJob, listPublicCareerJobs } from "./publica";
+import {
+  getPublicJob,
+  listPublicCareerJobs,
+  recordPublicJobView,
+  resolvePublicJobByShortCode,
+} from "./publica";
 import {
   closeJob,
   createJob,
@@ -268,8 +273,13 @@ describe.skipIf(!hasDb)("cadastro de vagas (banco)", () => {
 
     const orgSlug = `${SLUG_PREFIX}-principal`;
 
-    // Acesso direto à vaga confidencial oculta nome e logo da empresa (e salário oculto)
-    const viewConfidencial = await getPublicJob(prisma, orgSlug, confidencial.slug);
+    // /vagas/[orgSlug]/[jobSlug] NUNCA resolve vaga confidencial (não revela a empresa pela URL)
+    expect(await getPublicJob(prisma, orgSlug, confidencial.slug)).toBeNull();
+
+    // Rota própria /vaga/[shortCode] resolve a vaga confidencial sem expor nome, logo ou slug da empresa
+    const resolvedConfidencial = await resolvePublicJobByShortCode(prisma, confidencial.shortCode);
+    expect(resolvedConfidencial?.kind).toBe("confidential");
+    const viewConfidencial = resolvedConfidencial?.job ?? null;
     expect(viewConfidencial).not.toBeNull();
     expect(viewConfidencial?.company).toEqual({
       name: null,
@@ -279,8 +289,16 @@ describe.skipIf(!hasDb)("cadastro de vagas (banco)", () => {
     });
     expect(viewConfidencial?.salaryMin).toBeNull();
     expect(viewConfidencial?.salaryMax).toBeNull();
-    expect(JSON.stringify(viewConfidencial)).not.toContain("Mercado Bom Preço");
-    expect(JSON.stringify(viewConfidencial)).not.toContain("mercado-bom-preco.png");
+    expect(JSON.stringify(resolvedConfidencial)).not.toContain("Mercado Bom Preço");
+    expect(JSON.stringify(resolvedConfidencial)).not.toContain("mercado-bom-preco.png");
+    expect(JSON.stringify(resolvedConfidencial)).not.toContain(orgSlug);
+
+    // Link curto de vaga aberta redireciona para /vagas/[orgSlug]/[jobSlug]
+    const resolvedPublica = await resolvePublicJobByShortCode(prisma, publica.shortCode);
+    expect(resolvedPublica).toMatchObject({
+      kind: "redirect",
+      destinationPath: `/vagas/${orgSlug}/${publica.slug}`,
+    });
 
     // Acesso direto à vaga aberta traz nome e logo da empresa
     const viewPublica = await getPublicJob(prisma, orgSlug, publica.slug);
@@ -291,12 +309,30 @@ describe.skipIf(!hasDb)("cadastro de vagas (banco)", () => {
       isConfidential: false,
     });
 
-    // Rascunho não aparece publicamente
+    // Rascunho não aparece publicamente nem por slug nem por link curto
     expect(await getPublicJob(prisma, orgSlug, rascunho.slug)).toBeNull();
+    expect(await resolvePublicJobByShortCode(prisma, rascunho.shortCode)).toBeNull();
 
     // Lista pública da página de carreiras da empresa não expõe a vaga confidencial
     const careerPage = await listPublicCareerJobs(prisma, orgSlug);
     expect(careerPage?.jobs.map((j) => j.slug)).toEqual([publica.slug]);
+
+    // Contagem de visualizações: incrementa apenas vagas publicadas sem alterar updatedAt
+    const beforeView = await getOrganizationJob(db, publica.id);
+    expect(beforeView?.viewsCount).toBe(0);
+
+    expect(await recordPublicJobView(prisma, publica.id)).toBe(true);
+    expect(await recordPublicJobView(prisma, publica.id)).toBe(true);
+    expect(await recordPublicJobView(prisma, confidencial.id)).toBe(true);
+    expect(await recordPublicJobView(prisma, rascunho.id)).toBe(false);
+
+    const afterPublica = await getOrganizationJob(db, publica.id);
+    const afterConfidencial = await getOrganizationJob(db, confidencial.id);
+    const afterRascunho = await getOrganizationJob(db, rascunho.id);
+    expect(afterPublica?.viewsCount).toBe(2);
+    expect(afterPublica?.updatedAt).toEqual(beforeView?.updatedAt);
+    expect(afterConfidencial?.viewsCount).toBe(1);
+    expect(afterRascunho?.viewsCount).toBe(0);
   });
 
   it("isola vagas por empresa e bloqueia papel sem permissão", async () => {

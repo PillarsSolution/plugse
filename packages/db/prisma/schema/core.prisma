@@ -213,6 +213,7 @@ model Job {
   organizationId      String
   title               String
   slug                String
+  shortCode           String         @unique @default(nanoid(8))
   description         String
   department          String?
   city                String?

@@ -1,6 +1,7 @@
-// Projeção pública de vagas (issue #12, usada pelas páginas públicas da issue #14).
-// Garante que vagas confidenciais nunca exponham nome ou logo da empresa, e que
-// faixas salariais marcadas para ocultar não saiam no payload público.
+// Projeção e consultas públicas de vagas (issues #12 e #14).
+// Garante que vagas confidenciais nunca exponham nome, logo ou slug da empresa:
+// - /vagas/[orgSlug] e /vagas/[orgSlug]/[jobSlug] só retornam vagas não confidenciais;
+// - vagas confidenciais são servidas exclusivamente em /vaga/[shortCode].
 
 import type { PrismaClient } from "@plugse/db";
 import {
@@ -22,6 +23,7 @@ export interface PublicCompanyView {
 export interface PublicJobView {
   id: string;
   slug: string;
+  shortCode: string;
   title: string;
   description: string;
   department: string | null;
@@ -43,6 +45,7 @@ export interface PublicJobView {
 export interface PublicJobSource {
   id: string;
   slug: string;
+  shortCode: string;
   title: string;
   description: string;
   department: string | null;
@@ -94,6 +97,7 @@ export function toPublicJob(
   return {
     id: job.id,
     slug: job.slug,
+    shortCode: job.shortCode,
     title: job.title,
     description: job.description,
     department: job.department,
@@ -114,8 +118,9 @@ export function toPublicJob(
 }
 
 /**
- * Busca uma vaga publicada para exibição pública.
- * Se a vaga não estiver publicada, retorna null. Se for confidencial, oculta nome e logo da empresa.
+ * Busca uma vaga publicada e NÃO confidencial pelo endereço `/vagas/[orgSlug]/[jobSlug]`.
+ * Vagas confidenciais retornam `null` aqui para que o endereço com o slug da empresa
+ * nunca revele quem está contratando (elas respondem apenas em `/vaga/[shortCode]`).
  */
 export async function getPublicJob(
   prisma: PrismaClient,
@@ -133,6 +138,7 @@ export async function getPublicJob(
       organizationId: org.id,
       slug: jobSlug.trim().toLowerCase(),
       status: "PUBLISHED",
+      isConfidential: false,
     },
   });
   if (!job) return null;
@@ -140,9 +146,65 @@ export async function getPublicJob(
   return toPublicJob(job, org);
 }
 
+export type ShortCodeResolution =
+  | { kind: "confidential"; job: PublicJobView }
+  | { kind: "redirect"; destinationPath: string; job: PublicJobView };
+
 /**
- * Lista as vagas publicadas na página pública de carreiras da empresa.
- * Vagas confidenciais não aparecem na vitrine nominal da empresa para não revelar sua autoria.
+ * Resolve o link curto `/vaga/[code]`:
+ * - se a vaga for confidencial, renderiza direto sem redirecionar (mantendo o slug da empresa oculto);
+ * - se a vaga for aberta, aponta para a URL canônica `/vagas/[orgSlug]/[jobSlug]`.
+ */
+export async function resolvePublicJobByShortCode(
+  prisma: PrismaClient,
+  shortCode: string,
+): Promise<ShortCodeResolution | null> {
+  const code = shortCode.trim();
+  if (!code) return null;
+
+  const job = await prisma.job.findUnique({
+    where: { shortCode: code },
+    include: {
+      organization: { select: { name: true, slug: true, logoUrl: true } },
+    },
+  });
+  if (!job || job.status !== "PUBLISHED") return null;
+
+  const publicJob = toPublicJob(job, job.organization);
+  if (job.isConfidential) {
+    return { kind: "confidential", job: publicJob };
+  }
+  return {
+    kind: "redirect",
+    destinationPath: `/vagas/${job.organization.slug}/${job.slug}`,
+    job: publicJob,
+  };
+}
+
+/** Dados mínimos para geração do PNG do QR Code de uma vaga publicada. */
+export async function getPublishedJobForQr(
+  prisma: PrismaClient,
+  shortCode: string,
+): Promise<{ shortCode: string; slug: string; isConfidential: boolean } | null> {
+  const code = shortCode.trim();
+  if (!code) return null;
+
+  const job = await prisma.job.findUnique({
+    where: { shortCode: code },
+    select: { shortCode: true, slug: true, status: true, isConfidential: true },
+  });
+  if (!job || job.status !== "PUBLISHED") return null;
+
+  return {
+    shortCode: job.shortCode,
+    slug: job.slug,
+    isConfidential: job.isConfidential,
+  };
+}
+
+/**
+ * Lista as vagas publicadas na página pública de carreiras da empresa (`/vagas/[orgSlug]`).
+ * Vagas confidenciais ficam de fora para não revelar sua autoria.
  */
 export async function listPublicCareerJobs(
   prisma: PrismaClient,
@@ -170,4 +232,35 @@ export async function listPublicCareerJobs(
     company: { name: org.name, slug: org.slug, logoUrl: org.logoUrl },
     jobs: jobs.map((j) => toPublicJob(j, org)),
   };
+}
+
+export interface HeaderReader {
+  get(name: string): string | null;
+}
+
+/** Identifica requisições de pré-carregamento (prefetch) do roteador para não inflar visualizações. */
+export function isPrefetchRequest(headers: HeaderReader): boolean {
+  if (headers.get("next-router-prefetch") !== null) return true;
+  const purpose = (headers.get("purpose") ?? headers.get("sec-purpose") ?? "").toLowerCase();
+  return purpose.includes("prefetch");
+}
+
+/**
+ * Soma 1 visualização de forma atômica na vaga publicada sem alterar `updatedAt`
+ * (mantém a ordem de edição no painel do recrutador). SQL cru informa `organizationId` (regra 2).
+ */
+export async function recordPublicJobView(prisma: PrismaClient, jobId: string): Promise<boolean> {
+  const target = await prisma.job.findUnique({
+    where: { id: jobId },
+    select: { id: true, organizationId: true, status: true },
+  });
+  if (!target || target.status !== "PUBLISHED") return false;
+
+  const updated = await prisma.$executeRaw`
+    UPDATE jobs
+    SET "viewsCount" = "viewsCount" + 1
+    WHERE id = ${target.id}
+      AND "organizationId" = ${target.organizationId}
+      AND status = 'PUBLISHED'`;
+  return updated > 0;
 }

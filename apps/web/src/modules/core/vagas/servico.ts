@@ -21,6 +21,7 @@ import {
   type WorkSchedule,
 } from "./catalogo";
 import { activeJobsLimitMessage, JobError } from "./erros";
+import { generateShortCode } from "./link-curto";
 
 export interface JobInput {
   title: string;
@@ -266,12 +267,14 @@ export async function createJob(
       await assertActiveJobSlot(tx, options.entitlements);
     }
     const slug = await nextAvailableJobSlug(tx, data.title);
+    const shortCode = generateShortCode();
 
     return tx.job.create({
       data: {
         organizationId: actor.organizationId,
         title: data.title,
         slug,
+        shortCode,
         description: data.description,
         department: data.department,
         city: data.city,
