@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signOutAction } from "@/app/entrar/actions";
 import { getSession } from "@/auth/sessao";
 import { ActionForm } from "@/components/action-form";
+import { AuthAlert, AuthShell } from "@/components/auth-shell";
 import { normalizeEmail } from "@/modules/core/equipe/convite-token";
 import { ROLE_LABEL } from "@/modules/core/equipe/papeis";
 import { findInvitationByToken } from "@/modules/core/equipe/servico";
@@ -30,10 +31,9 @@ export default async function ConvitePage({
 
   if (!found) {
     return (
-      <main className="pl pl-auth">
-        <h1>Convite não encontrado</h1>
+      <AuthShell title="Convite não encontrado">
         <p>Confira o link do e-mail ou peça um novo convite a quem convidou você.</p>
-      </main>
+      </AuthShell>
     );
   }
 
@@ -41,11 +41,10 @@ export default async function ConvitePage({
   const org = invitation.organization.name;
   if (status !== "valid") {
     return (
-      <main className="pl pl-auth">
-        <h1>Convite para {org}</h1>
+      <AuthShell title={`Convite para ${org}`}>
         <p>{STATUS_MESSAGE[status]}</p>
         {status === "used" && <Link href="/painel">Ir para o painel</Link>}
-      </main>
+      </AuthShell>
     );
   }
 
@@ -59,39 +58,34 @@ export default async function ConvitePage({
 
   if (!session) {
     return (
-      <main className="pl pl-auth">
-        <h1>Convite para {org}</h1>
+      <AuthShell title={`Convite para ${org}`}>
         {intro}
         {erro === "link" && (
-          <p role="alert" className="pl-form__error">
-            O link de acesso expirou ou já foi usado. Peça um novo.
-          </p>
+          <AuthAlert>O link de acesso expirou ou já foi usado. Peça um novo.</AuthAlert>
         )}
         <p>Para aceitar, enviaremos um link de acesso para {invitation.email}.</p>
         <ActionForm action={requestInviteLinkAction} submitLabel="Receber link de acesso">
           <input type="hidden" name="token" value={token} />
         </ActionForm>
-      </main>
+      </AuthShell>
     );
   }
 
   if (normalizeEmail(session.user.email) !== invitation.email) {
     return (
-      <main className="pl pl-auth">
-        <h1>Convite para {org}</h1>
+      <AuthShell title={`Convite para ${org}`}>
         <p>Este convite foi enviado para outro e-mail. Saia e entre com o e-mail convidado.</p>
         <form action={signOutAction}>
           <button type="submit" className="pl-btn pl-btn--secondary">
             Sair
           </button>
         </form>
-      </main>
+      </AuthShell>
     );
   }
 
   return (
-    <main className="pl pl-auth">
-      <h1>Convite para {org}</h1>
+    <AuthShell title={`Convite para ${org}`}>
       {intro}
       <ActionForm action={acceptInvitationAction} submitLabel="Entrar na equipe">
         <input type="hidden" name="token" value={token} />
@@ -108,6 +102,6 @@ export default async function ConvitePage({
           </span>
         </label>
       </ActionForm>
-    </main>
+    </AuthShell>
   );
 }

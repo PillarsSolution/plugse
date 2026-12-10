@@ -1,3 +1,4 @@
+import { Badge, Field, PersonCell } from "@plugse/ui";
 import type { Metadata } from "next";
 import { getOrgContext } from "@/platform/org-context";
 import { ActionForm } from "@/components/action-form";
@@ -17,6 +18,7 @@ import {
   resendInvitationAction,
   revokeInvitationAction,
 } from "./actions";
+import s from "../painel.module.css";
 
 export const metadata: Metadata = { title: "Equipe | Plugse" };
 
@@ -32,20 +34,18 @@ export default async function EquipePage() {
   const manageInvites = canManageInvitations(actor.role);
 
   return (
-    <section>
+    <>
       <h1>Equipe</h1>
 
       {invitable.length > 0 && (
-        <ActionForm action={inviteAction} submitLabel="Enviar convite" className="pl-inline-form">
-          <label className="pl-field">
-            <span className="pl-field__label">E-mail</span>
-            <span className="pl-field__control">
-              <input type="email" name="email" required />
-            </span>
-          </label>
-          <label className="pl-field">
-            <span className="pl-field__label">Papel</span>
-            <span className="pl-field__control">
+        <section className={s.card} aria-labelledby="convidar">
+          <h2 id="convidar">Convidar pessoa</h2>
+          <p>A pessoa recebe um e-mail com o link do convite, que vale por 7 dias.</p>
+          <ActionForm action={inviteAction} submitLabel="Enviar convite" layout="inline">
+            <Field label="E-mail">
+              <input type="email" name="email" required autoComplete="off" />
+            </Field>
+            <Field label="Papel">
               <select name="role" defaultValue="RECRUITER">
                 {invitable.map((r) => (
                   <option key={r} value={r}>
@@ -53,65 +53,71 @@ export default async function EquipePage() {
                   </option>
                 ))}
               </select>
-            </span>
-          </label>
-        </ActionForm>
+            </Field>
+          </ActionForm>
+        </section>
       )}
 
       <div className="pl-table-wrap">
         <table className="pl-table">
-          <caption>Pessoas na equipe</caption>
+          <caption className="pl-sr-only">Pessoas na equipe</caption>
           <thead>
             <tr>
-              <th scope="col">Nome</th>
-              <th scope="col">E-mail</th>
+              <th scope="col">Pessoa</th>
               <th scope="col">Papel</th>
               <th scope="col">
-                <span className="sr-only">Ações</span>
+                <span className="pl-sr-only">Ações</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {members.map((m) => {
               const isSelf = m.userId === actor.userId;
+              const who = m.user.name || m.user.email;
               const roleOptions = ASSIGNABLE_ROLES.filter((r) =>
                 canChangeRole(actor.role, m.role, r),
               );
               return (
                 <tr key={m.id}>
                   <td>
-                    {m.user.name || "—"}
-                    {isSelf && " (você)"}
+                    <PersonCell
+                      name={who}
+                      detail={isSelf ? `${m.user.email} · você` : m.user.email}
+                    />
                   </td>
-                  <td>{m.user.email}</td>
                   <td>
                     {roleOptions.length > 0 ? (
                       <ActionForm
                         action={changeRoleAction}
                         submitLabel="Salvar"
                         variant="secondary"
-                        className="pl-inline-form"
+                        layout="compact"
                       >
                         <input type="hidden" name="membershipId" value={m.id} />
-                        <select
-                          name="role"
-                          defaultValue={m.role}
-                          aria-label={`Papel de ${m.user.name || m.user.email}`}
-                        >
-                          {roleOptions.map((r) => (
-                            <option key={r} value={r}>
-                              {ROLE_LABEL[r]}
-                            </option>
-                          ))}
-                        </select>
+                        <Field>
+                          <select name="role" defaultValue={m.role} aria-label={`Papel de ${who}`}>
+                            {roleOptions.map((r) => (
+                              <option key={r} value={r}>
+                                {ROLE_LABEL[r]}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
                       </ActionForm>
                     ) : (
-                      ROLE_LABEL[m.role]
+                      <Badge tone={m.role === "OWNER" ? "navy" : "neutral"}>
+                        {ROLE_LABEL[m.role]}
+                      </Badge>
                     )}
                   </td>
-                  <td>
+                  <td className="pl-num">
                     {canRemoveMember(actor.role, m.role, isSelf) && (
-                      <ActionForm action={removeMemberAction} submitLabel="Remover" variant="ghost">
+                      <ActionForm
+                        action={removeMemberAction}
+                        submitLabel="Remover"
+                        variant="ghost"
+                        layout="compact"
+                      >
                         <input type="hidden" name="membershipId" value={m.id} />
                       </ActionForm>
                     )}
@@ -124,47 +130,55 @@ export default async function EquipePage() {
       </div>
 
       {manageInvites && invitations.length > 0 && (
-        <div className="pl-table-wrap">
-          <table className="pl-table">
-            <caption>Convites pendentes</caption>
-            <thead>
-              <tr>
-                <th scope="col">E-mail</th>
-                <th scope="col">Papel</th>
-                <th scope="col">Vale até</th>
-                <th scope="col">
-                  <span className="sr-only">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {invitations.map((i) => (
-                <tr key={i.id}>
-                  <td>{i.email}</td>
-                  <td>{ROLE_LABEL[i.role]}</td>
-                  <td>{dateFmt.format(i.expiresAt)}</td>
-                  <td>
-                    <ActionForm
-                      action={resendInvitationAction}
-                      submitLabel="Reenviar"
-                      variant="ghost"
-                    >
-                      <input type="hidden" name="invitationId" value={i.id} />
-                    </ActionForm>
-                    <ActionForm
-                      action={revokeInvitationAction}
-                      submitLabel="Cancelar"
-                      variant="ghost"
-                    >
-                      <input type="hidden" name="invitationId" value={i.id} />
-                    </ActionForm>
-                  </td>
+        <section className={s.card} aria-labelledby="pendentes">
+          <h2 id="pendentes">Convites pendentes</h2>
+          <div className="pl-table-wrap">
+            <table className="pl-table">
+              <thead>
+                <tr>
+                  <th scope="col">E-mail</th>
+                  <th scope="col">Papel</th>
+                  <th scope="col">Vale até</th>
+                  <th scope="col">
+                    <span className="pl-sr-only">Ações</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {invitations.map((i) => (
+                  <tr key={i.id}>
+                    <td>{i.email}</td>
+                    <td>
+                      <Badge>{ROLE_LABEL[i.role]}</Badge>
+                    </td>
+                    <td className={s.muted}>{dateFmt.format(i.expiresAt)}</td>
+                    <td className="pl-num">
+                      <div className={s.actions}>
+                        <ActionForm
+                          action={resendInvitationAction}
+                          submitLabel="Reenviar"
+                          variant="ghost"
+                          layout="compact"
+                        >
+                          <input type="hidden" name="invitationId" value={i.id} />
+                        </ActionForm>
+                        <ActionForm
+                          action={revokeInvitationAction}
+                          submitLabel="Cancelar"
+                          variant="ghost"
+                          layout="compact"
+                        >
+                          <input type="hidden" name="invitationId" value={i.id} />
+                        </ActionForm>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
-    </section>
+    </>
   );
 }
