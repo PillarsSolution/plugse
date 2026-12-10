@@ -1,0 +1,111 @@
+/*
+ * Estilo MÍNIMO do modelo (issue #43): só o suficiente para ler e testar.
+ * O desenvolvimento visual é da equipe de design; substitua à vontade.
+ * Regra técnica 5: cores e fontes só pelos tokens (@plugse/ui/styles.css).
+ */
+.site {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.site h1,
+.site h2,
+.site h3 {
+  font-family: var(--font-display);
+}
+.site-pular {
+  position: absolute;
+  left: -9999px;
+}
+.site-pular:focus {
+  left: var(--space-4);
+  top: var(--space-4);
+}
+.site-cabecalho,
+.site-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+.site-cabecalho nav,
+.site-rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+.site-rodape {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  color: var(--ink-muted);
+}
+.site-secao {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6);
+}
+.site-hero {
+  display: grid;
+  gap: var(--space-6);
+}
+.site-hero img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.site-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.site-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.site-grade > li {
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.site-preco {
+  font-weight: 600;
+}
+.site-form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 560px;
+}
+.site-form__grupo {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+}
+.site-form__erro {
+  color: var(--danger);
+}
+.site-sucesso,
+.site-aviso {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--on-accent-soft);
+}
+.site-oculto {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.site-texto {
+  max-width: 760px;
+}
