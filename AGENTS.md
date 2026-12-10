@@ -19,7 +19,30 @@ Plugse: ATS com IA para PMEs brasileiras e consultorias de RH. Interface, textos
 - `packages/ui`: componentes de interface gerados a partir de `brand/tokens.json`.
 - `brand/`: marca e design system de referência. Não edite sem pedido; é mantido pela frente de marca (e espelhado no Google Drive).
 
-## Regras
+## Quem faz o quê (operação entre IAs)
+
+Modelo aprovado pelo Fernando em 10/12/2026.
+
+| Papel                                 | Responsável     | Faz                                                                                                                                                                                                                 |
+| ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dono do produto                       | Fernando        | Decide prioridades, aprova ADRs e faz o merge dos PRs.                                                                                                                                                              |
+| Negócio e produto                     | Claude e Gemini | Estratégia, posicionamento, marketing, regras de negócio e definição de produto. Transformam decisões em issues prontas para construir.                                                                             |
+| Construção dos módulos                | Antigravity     | Desenvolve e mantém os módulos (`apps/web/src/modules/*` e o que cada um precisa no banco e na interface), a partir das issues.                                                                                     |
+| Revisão técnica e partes transversais | Claude          | Revisa os PRs do Antigravity contra a issue e os ADRs. Cuida de arquitetura, sistema de módulos (`packages/platform`), CI, ambientes, banco compartilhado e LGPD. Também pode escrever código quando fizer sentido. |
+
+**A confirmar:** a divisão entre Claude e Gemini. A sugestão é Claude com produto e regras de negócio, e Gemini com pesquisa de mercado e marketing, para não haver duas versões da mesma decisão.
+
+### Regras da operação
+
+1. **O GitHub é a fonte única da verdade.** Decisões ficam em `docs/adr/`, regras neste arquivo, escopo em `docs/mvp.md` e demandas em issues. O que foi combinado só no chat não vale até estar no repositório.
+2. **Contrato de entrega.** Uma issue só vai para construção se tiver os quatro campos do template "Demanda": objetivo, critérios de aceite, módulo afetado e fora de escopo. Faltou um, a issue volta para Claude/Gemini com a label `precisa-definição`.
+3. **Responsável na issue.** A label `agente:antigravity` ou `agente:claude` diz quem está construindo. Só uma por issue.
+4. **Um dono por módulo por vez.** Dois agentes nunca mexem no mesmo módulo (`mod:*`) ao mesmo tempo. Antes de começar, confira se não há outra issue aberta e em andamento com a mesma label `mod:*` e outro agente.
+5. **Mudança transversal passa pelo Claude.** Se uma issue de módulo precisar mudar `packages/platform`, `packages/db` fora das tabelas do próprio módulo, CI, ambientes ou um ADR, o agente para e abre uma issue separada com `agente:claude`, em vez de mudar por conta própria.
+6. **Revisão antes do merge.** Todo PR do Antigravity recebe revisão do Claude (aderência à issue, ADRs, LGPD e testes) antes de o Fernando fazer o merge.
+7. **Dúvida de regra de negócio não se resolve no código.** Pergunte na issue e marque `precisa-definição`.
+
+## Regras técnicas
 
 1. **Módulos:** toda funcionalidade pertence a um módulo (`core` ou ativável). Pontos de entrada de módulos ativáveis chamam `requireModule`; a interface usa `<ModuleGate>`. Módulos não importam código uns dos outros: usam eventos do Inngest. Ver ADR-001.
 2. **Isolamento por empresa:** nunca consulte dados de empresa sem o contexto da organização (`getOrgContext()`). Todo modelo de dados da empresa tem `organizationId`.
