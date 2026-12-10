@@ -1,6 +1,7 @@
 import { Avatar, Badge, buttonClass, JobMeta, Tag, type JobMetaItem } from "@plugse/ui";
 import Image from "next/image";
 import Link from "next/link";
+import { FormularioCandidatura } from "@/modules/core/candidatura/formulario-candidatura";
 import {
   CONTRACT_REGIME_LABEL,
   formatLocationSummary,
@@ -129,17 +130,17 @@ export function PaginaVagaPublica({
 
         <section id="candidatura" className={s.applyBox} aria-labelledby="sec-candidatura">
           <h2 id="sec-candidatura" className={s.sectionTitle}>
-            Candidatura rápida
+            Candidatar-se em menos de 1 minuto
           </h2>
           <p className={s.muted}>
-            Envie seu currículo em PDF sem precisar criar senha e acompanhe cada etapa do processo
-            seletivo.
+            Sem criar conta ou senha: preencha seus dados básicos e envie seu currículo em PDF.
           </p>
-          <div className={s.heroActions}>
-            <a href="#candidatura" className={`${buttonClass()} ${s.ctaPrimary}`}>
-              Enviar currículo
-            </a>
-          </div>
+          <FormularioCandidatura
+            jobId={job.id}
+            jobTitle={job.title}
+            screeningQuestions={job.screeningQuestions}
+            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          />
         </section>
 
         <BlocoCompartilhar
