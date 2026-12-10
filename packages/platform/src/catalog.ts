@@ -66,19 +66,20 @@ export async function seedPlanCatalog(
   for (const entry of catalog) {
     for (const plan of PLANS) {
       const limits = entry.limits[plan];
-      const exists = await prisma.planModule.findUnique({
-        where: { plan_moduleKey: { plan, moduleKey: entry.moduleKey } },
+      // skipDuplicates (ON CONFLICT DO NOTHING): idempotente e seguro quando dois processos
+      // semeiam o mesmo banco ao mesmo tempo, como os testes de pacotes rodando em paralelo no CI.
+      const { count } = await prisma.planModule.createMany({
+        data: [
+          {
+            plan,
+            moduleKey: entry.moduleKey,
+            enabled: limits !== false,
+            limits: limits === false ? {} : limits,
+          },
+        ],
+        skipDuplicates: true,
       });
-      if (exists) continue;
-      await prisma.planModule.create({
-        data: {
-          plan,
-          moduleKey: entry.moduleKey,
-          enabled: limits !== false,
-          limits: limits === false ? {} : limits,
-        },
-      });
-      created++;
+      created += count;
     }
   }
   return created;
