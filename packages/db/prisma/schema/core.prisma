@@ -84,6 +84,7 @@ model Organization {
   parentAgency   Organization?  @relation("AgencyClients", fields: [parentAgencyId], references: [id], onDelete: SetNull)
   clientAgencies Organization[] @relation("AgencyClients")
   memberships    Membership[]
+  invitations    Invitation[]
   jobs           Job[]
   candidates     Candidate[]
   applications   Application[]
@@ -98,20 +99,76 @@ model Organization {
   @@map("organizations")
 }
 
-// Campos de autenticação (sessões, contas) entram com o Better Auth na issue #6.
+// Usuário. Campos e tabelas de autenticação seguem o formato do Better Auth (ADR-002).
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String
-  avatarUrl String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(uuid())
+  email         String   @unique
+  name          String   @default("")
+  emailVerified Boolean  @default(false)
+  avatarUrl     String? // "image" no Better Auth
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  memberships Membership[]
-  comments    ApplicationComment[]
-  auditLogs   LgpdAuditLog[]
+  memberships     Membership[]
+  sessions        Session[]
+  accounts        Account[]
+  invitationsSent Invitation[]
+  comments        ApplicationComment[]
+  auditLogs       LgpdAuditLog[]
 
   @@map("users")
+}
+
+model Session {
+  id                   String   @id @default(uuid())
+  userId               String
+  token                String   @unique
+  expiresAt            DateTime
+  ipAddress            String?
+  userAgent            String?
+  activeOrganizationId String? // empresa escolhida nesta sessão (issue #7)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// Contas de login (provedor "credential", OAuth no futuro). Com link mágico, fica vazia.
+model Account {
+  id                    String    @id @default(uuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+// Tokens de verificação do Better Auth (link mágico).
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
 }
 
 model Membership {
@@ -127,6 +184,26 @@ model Membership {
 
   @@unique([organizationId, userId])
   @@map("memberships")
+}
+
+// Convite para entrar na equipe de uma empresa. Guardamos só o hash do token.
+model Invitation {
+  id             String    @id @default(uuid())
+  organizationId String
+  email          String
+  role           Role      @default(RECRUITER)
+  tokenHash      String    @unique
+  invitedById    String?
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User?        @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, email])
+  @@map("invitations")
 }
 
 model Job {
