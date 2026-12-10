@@ -1,4 +1,4 @@
-# Manual da Marca Plugse (v1.3, 09/12/2026)
+# Manual da Marca Plugse (v1.4, 10/12/2026)
 
 Links vivos (sempre a versão mais atual):
 - Design system Plugse: https://claude.ai/artifact/Mn6BSA7gYxsexbZT3sGYj8
@@ -10,10 +10,13 @@ Arquivos nesta pasta: pacote de logos (SVG com texto em curvas + PNG 1024 px), t
 | Token | Claro | Escuro | Uso |
 | --- | --- | --- | --- |
 | surface | #FFFFFF | #0B1F3A | Fundo de páginas e cartões da interface. |
-| surface-soft | #FFF9F5 | #12294A | Fundo de seções de destaque e do site institucional (areia). |
+| surface-soft | #F8FAFC | #12294A | Fundo das páginas do app e de seções de destaque (cinza-gelo neutro). |
 | ink | #0B1F3A | #F8FAFC | Texto principal e o wordmark sobre surface e surface-soft. |
-| ink-muted | #52525B | #CBD5E1 | Texto secundário, legendas e rótulos sobre surface e surface-soft. |
-| border | #E4E4E7 | #1E3354 | Divisórias e bordas de cartões. Bordas de campos usam ink-muted. |
+| ink-muted | #475569 | #CBD5E1 | Texto secundário, legendas e rótulos sobre surface e surface-soft. |
+| border | #E2E8F0 | #1E3354 | Divisórias e bordas de cartões. Bordas de campos usam ink-muted. |
+| surface-muted | #F1F5F9 | #162B4D | Fundo neutro de item ativo, hover e linha selecionada. Destaque sem cor. |
+| accent-soft | #FFF7ED | #2B2320 | Fundo pêssego para avisos discretos e um destaque por tela (ex.: faixa de ambiente, cartão de alcance). |
+| on-accent-soft | #9A3412 | #FDBA74 | Texto sobre accent-soft. |
 | brand-navy | #0B1F3A | #0B1F3A | Azul-noite da marca: quem contrata. Parte azul do símbolo, fundos de destaque. |
 | brand-deep | #0B1F3A | #1E3A66 | Blocos grandes de azul que precisam se destacar também no tema escuro. |
 | brand-orange | #EA580C | #FB923C | Laranja da marca: quem procura. Primeira onda do símbolo, ícones e ilustração. Não usar para texto pequeno em fundo claro. |
@@ -64,6 +67,13 @@ O azul-noite (`brand-navy`) é quem contrata e o laranja (`brand-orange`) é que
 - A ação primária usa `accent` com `on-accent`. Não use `brand-orange` como fundo de texto pequeno: o contraste com o branco é de 3,6:1.
 - `wave-2` e `wave-3` são decorativos e nunca carregam texto.
 - `success` e `danger` são só para estados e sempre vêm acompanhados de texto ou ícone.
+
+**Peso da cor nas telas do app (v1.4).** A interface é clara e neutra; a marca aparece no logo, na ação principal e em poucos destaques.
+
+- Fundo das páginas em `surface-soft` (cinza-gelo) e cartões em `surface`. Nada de blocos grandes de azul-noite no tema claro: o menu lateral é claro e o azul fica para textos e títulos.
+- Laranja (`accent`) só na ação principal de cada tela, em links e em um ou dois destaques. Botões secundários e "fantasma" são neutros.
+- Destaque sem cor (item ativo, hover, linha selecionada) usa `surface-muted`. Aviso ou destaque discreto (faixa de ambiente, cartão de alcance) usa `accent-soft` com texto `on-accent-soft`.
+- Barras de compatibilidade em `ink`, não em laranja.
 
 ## Tipografia
 

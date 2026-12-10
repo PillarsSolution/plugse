@@ -1,8 +1,8 @@
 "use client";
 
 import { Sidebar } from "@plugse/ui";
-import Image from "next/image";
 import Link from "next/link";
+import { LogoMenu } from "@/components/logo-menu";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
@@ -15,16 +15,7 @@ export function PainelNav({ userName, detail }: { userName: string; detail: stri
   const pathname = usePathname();
   return (
     <Sidebar
-      logo={
-        <Image
-          src="/plugse-logo-negativo.svg"
-          alt="Plugse"
-          width={125}
-          height={40}
-          style={{ width: "auto", height: 40 }}
-          priority
-        />
-      }
+      logo={<LogoMenu />}
       groups={[
         { label: "Geral", items: ITEMS.map((i) => ({ ...i, current: pathname === i.href })) },
       ]}

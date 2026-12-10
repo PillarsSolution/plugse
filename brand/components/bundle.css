@@ -10,8 +10,8 @@
 .pl-btn--primary:hover{background:color-mix(in srgb, var(--accent) 88%, var(--ink))}
 .pl-btn--secondary{background:var(--surface);color:var(--ink);border-color:var(--ink-muted)}
 .pl-btn--secondary:hover{background:var(--surface-soft);border-color:var(--ink)}
-.pl-btn--ghost{background:transparent;color:var(--accent)}
-.pl-btn--ghost:hover{background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.pl-btn--ghost{background:transparent;color:var(--ink)}
+.pl-btn--ghost:hover{background:var(--surface-muted)}
 .pl-btn--danger{background:var(--danger);color:var(--on-accent)}
 .pl-btn--sm{height:36px;padding:0 14px;font-size:14px;border-radius:var(--radius-sm)}
 .pl-btn--icon{width:44px;padding:0}
@@ -37,11 +37,11 @@
 .pl-badge--brand{background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--accent);border-color:transparent}
 .pl-badge--success{background:color-mix(in srgb, var(--success) 12%, var(--surface));color:var(--success);border-color:transparent}
 .pl-badge--danger{background:color-mix(in srgb, var(--danger) 12%, var(--surface));color:var(--danger);border-color:transparent}
-.pl-badge--navy{background:var(--brand-deep);color:#fff;border-color:transparent}
+.pl-badge--navy{background:var(--surface-muted);color:var(--ink);border-color:var(--border)}
 .pl-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);font:500 12px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
 
 /* ---------- Avatar ---------- */
-.pl-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-deep);color:#fff;font:700 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);overflow:hidden}
+.pl-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--border);color:var(--ink);font:700 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);overflow:hidden}
 .pl-avatar img{width:100%;height:100%;object-fit:cover}
 .pl-avatar--sm{width:28px;height:28px;font-size:11px}
 .pl-avatar--lg{width:56px;height:56px;font-size:20px}
@@ -50,7 +50,7 @@
 /* ---------- Compatibilidade (MatchScore) ---------- */
 .pl-match{display:inline-flex;align-items:center;gap:var(--space-2);font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
 .pl-match__bar{position:relative;width:64px;height:6px;border-radius:var(--radius-pill);background:var(--border);overflow:hidden}
-.pl-match__fill{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--brand-orange)}
+.pl-match__fill{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--ink)}
 .pl-match__value{font:800 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);letter-spacing:-0.01em}
 .pl-match__label{font-weight:500;color:var(--ink-muted)}
 
@@ -101,7 +101,7 @@
 .pl-table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
 .pl-table tbody tr:last-child td{border-bottom:0}
 .pl-table tbody tr:hover{background:var(--surface-soft)}
-.pl-table tr[aria-selected="true"]{background:color-mix(in srgb, var(--accent) 8%, var(--surface))}
+.pl-table tr[aria-selected="true"]{background:var(--surface-muted)}
 .pl-table .pl-num{text-align:right;font-variant-numeric:tabular-nums}
 .pl-table__person{display:flex;align-items:center;gap:10px;min-width:0}
 .pl-table__person div>b{display:block;font-weight:600}
@@ -141,16 +141,19 @@
 .pl-toast__action:hover{background:rgba(255,255,255,.08)}
 
 /* ---------- Navegação lateral ---------- */
-.pl-nav{display:flex;flex-direction:column;gap:var(--space-6);width:248px;padding:20px 12px;background:var(--brand-navy);color:#fff}
+.pl-nav{display:flex;flex-direction:column;gap:var(--space-6);width:248px;padding:20px 12px;background:var(--surface);color:var(--ink);border-right:1px solid var(--border)}
 .pl-nav__logo{display:block;height:30px;padding:0 10px}
 .pl-nav__logo img{height:100%}
+.pl-nav__logo-escuro{display:none}
+[data-theme="dark"] .pl-nav__logo-claro{display:none}
+[data-theme="dark"] .pl-nav__logo-escuro{display:block}
 .pl-nav__group{display:flex;flex-direction:column;gap:2px}
-.pl-nav__label{padding:0 12px 6px;font:600 11px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
-.pl-nav__item{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:var(--radius-sm);color:#CBD5E1;font:500 14px/1 var(--font-sans, Inter, system-ui, sans-serif);text-decoration:none}
+.pl-nav__label{padding:0 12px 6px;font:600 11px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.pl-nav__item{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:var(--radius-sm);color:var(--ink-muted);font:500 14px/1 var(--font-sans, Inter, system-ui, sans-serif);text-decoration:none}
 .pl-nav__item svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pl-nav__item:hover{background:rgba(255,255,255,.06);color:#fff}
-.pl-nav__item[aria-current="page"]{background:rgba(251,146,60,.14);color:#fff}
-.pl-nav__item[aria-current="page"] svg{color:#FB923C}
-.pl-nav__badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:var(--radius-pill);background:#C2410C;color:#fff;font:700 11px/20px var(--font-sans, Inter, system-ui, sans-serif);text-align:center}
-.pl-nav__foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.1);font:500 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:#CBD5E1}
-.pl-nav__foot b{display:block;color:#fff;font-weight:600}
+.pl-nav__item:hover{background:var(--surface-muted);color:var(--ink)}
+.pl-nav__item[aria-current="page"]{background:var(--surface-muted);color:var(--ink);font-weight:600}
+.pl-nav__item[aria-current="page"] svg{color:var(--accent)}
+.pl-nav__badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:var(--radius-pill);background:var(--border);color:var(--ink);font:700 11px/20px var(--font-sans, Inter, system-ui, sans-serif);text-align:center}
+.pl-nav__foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid var(--border);font:500 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-nav__foot b{display:block;color:var(--ink);font-weight:600}

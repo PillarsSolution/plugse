@@ -16,7 +16,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Navegação lateral do app (fundo navy nos dois temas). */
+/** Navegação lateral do app (fundo claro no tema claro, navy no escuro). */
 export function Sidebar({
   logo,
   groups,
@@ -24,7 +24,7 @@ export function Sidebar({
   className,
   renderLink,
 }: {
-  /** Logo negativo (para fundo escuro). */
+  /** Logo. Para trocar por tema, use as classes pl-nav__logo-claro e pl-nav__logo-escuro. */
   logo: ReactNode;
   groups: NavGroup[];
   user?: { name: string; detail?: string };

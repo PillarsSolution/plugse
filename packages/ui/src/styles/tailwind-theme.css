@@ -6,6 +6,9 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-border: var(--border);
+  --color-surface-muted: var(--surface-muted);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-soft: var(--on-accent-soft);
   --color-brand-navy: var(--brand-navy);
   --color-brand-deep: var(--brand-deep);
   --color-brand-orange: var(--brand-orange);
