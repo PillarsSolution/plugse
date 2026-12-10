@@ -1,0 +1,58 @@
+name: Demanda
+description: Uma tarefa pronta para construir (contrato de entrega, ver AGENTS.md).
+title: "[mod] "
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que muda para o usuário ou para o negócio, e por quê. Cite o módulo do PRD se houver.
+    validations:
+      required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo afetado
+      description: Também marque a label mod:* correspondente.
+      options:
+        - core
+        - triagem-ia
+        - feedback-auto
+        - plataforma (transversal)
+        - infra (transversal)
+        - outro (descrever no objetivo)
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Lista verificável. Cada item vira pelo menos um teste.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: fora-de-escopo
+    attributes:
+      label: Fora de escopo
+      description: O que não deve ser feito nesta issue (evita que o agente cresça o trabalho).
+    validations:
+      required: true
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: ADRs, telas do design system (brand/), issues relacionadas, dependências (Depende de #N).
+    validations:
+      required: false
+  - type: dropdown
+    id: agente
+    attributes:
+      label: Quem constrói
+      description: Marque também a label agente:* correspondente.
+      options:
+        - Antigravity
+        - Claude
+    validations:
+      required: true
