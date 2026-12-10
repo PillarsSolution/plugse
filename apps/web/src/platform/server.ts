@@ -6,16 +6,16 @@ import {
   requireModule as require_,
 } from "@plugse/platform";
 import { registry } from "@/modules";
+import { getOrgContext } from "./org-context";
 
-// Atalhos com o registro do app. O organizationId virá do contexto da empresa (issue #7).
-const ctx = (organizationId: string) => ({ prisma: getPrisma(), registry, organizationId });
+// Atalhos com o registro do app e a empresa ativa da requisição (getOrgContext).
+const ctx = async () => ({
+  prisma: getPrisma(),
+  registry,
+  organizationId: (await getOrgContext()).organizationId,
+});
 
-export const getEntitlements = (organizationId: string) => load(ctx(organizationId));
-export const requireModule = (organizationId: string, moduleKey: string) =>
-  require_(ctx(organizationId), moduleKey);
-export const consumeQuota = (
-  organizationId: string,
-  moduleKey: string,
-  quota: string,
-  amount?: number,
-) => consume(ctx(organizationId), moduleKey, quota, amount);
+export const getEntitlements = async () => load(await ctx());
+export const requireModule = async (moduleKey: string) => require_(await ctx(), moduleKey);
+export const consumeQuota = async (moduleKey: string, quota: string, amount?: number) =>
+  consume(await ctx(), moduleKey, quota, amount);

@@ -1,8 +1,7 @@
 "use server";
 
-import { getPrisma } from "@plugse/db";
 import { revalidatePath } from "next/cache";
-import { requireMembership } from "@/auth/sessao";
+import { getOrgContext } from "@/platform/org-context";
 import { appUrl } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
 import { field, type FormState } from "@/lib/form-state";
@@ -30,11 +29,11 @@ async function run(fn: () => Promise<string>): Promise<FormState> {
 }
 
 export async function inviteAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { session, membership, actor } = await requireMembership();
+  const { user, organization, actor, db } = await getOrgContext();
   const role = field(formData, "role");
   if (!isAssignableRole(role)) return { error: "Escolha o papel da pessoa convidada." };
   return run(async () => {
-    const { invitation, token } = await inviteMember(getPrisma(), actor, {
+    const { invitation, token } = await inviteMember(db, actor, {
       email: field(formData, "email"),
       role,
     });
@@ -43,8 +42,8 @@ export async function inviteAction(_: FormState, formData: FormData): Promise<Fo
         invitationEmail({
           to: invitation.email,
           url: appUrl(`/convite/${token}`),
-          organizationName: membership.organization.name,
-          inviterName: session.user.name,
+          organizationName: organization.name,
+          inviterName: user.name,
           role,
         }),
       );
@@ -56,11 +55,10 @@ export async function inviteAction(_: FormState, formData: FormData): Promise<Fo
 }
 
 export async function resendInvitationAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { session, membership, actor } = await requireMembership();
-  const pending = await getPrisma().invitation.findFirst({
+  const { user, organization, actor, db } = await getOrgContext();
+  const pending = await db.invitation.findFirst({
     where: {
       id: field(formData, "invitationId"),
-      organizationId: actor.organizationId,
       acceptedAt: null,
       revokedAt: null,
     },
@@ -69,13 +67,13 @@ export async function resendInvitationAction(_: FormState, formData: FormData): 
   if (!pending || !isAssignableRole(pending.role)) return { error: "Convite não encontrado." };
   const role = pending.role;
   return run(async () => {
-    const { token } = await inviteMember(getPrisma(), actor, { email: pending.email, role });
+    const { token } = await inviteMember(db, actor, { email: pending.email, role });
     await sendEmail(
       invitationEmail({
         to: pending.email,
         url: appUrl(`/convite/${token}`),
-        organizationName: membership.organization.name,
-        inviterName: session.user.name,
+        organizationName: organization.name,
+        inviterName: user.name,
         role,
       }),
     );
@@ -84,27 +82,27 @@ export async function resendInvitationAction(_: FormState, formData: FormData): 
 }
 
 export async function revokeInvitationAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { actor } = await requireMembership();
+  const { actor, db } = await getOrgContext();
   return run(async () => {
-    await revokeInvitation(getPrisma(), actor, field(formData, "invitationId"));
+    await revokeInvitation(db, actor, field(formData, "invitationId"));
     return "Convite cancelado.";
   });
 }
 
 export async function changeRoleAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { actor } = await requireMembership();
+  const { actor, db } = await getOrgContext();
   const role = field(formData, "role");
   if (!isAssignableRole(role)) return { error: "Papel inválido." };
   return run(async () => {
-    await changeMemberRole(getPrisma(), actor, field(formData, "membershipId"), role);
+    await changeMemberRole(db, actor, field(formData, "membershipId"), role);
     return "Papel atualizado.";
   });
 }
 
 export async function removeMemberAction(_: FormState, formData: FormData): Promise<FormState> {
-  const { actor } = await requireMembership();
+  const { actor, db } = await getOrgContext();
   return run(async () => {
-    await removeMember(getPrisma(), actor, field(formData, "membershipId"));
+    await removeMember(db, actor, field(formData, "membershipId"));
     return "Pessoa removida da equipe.";
   });
 }

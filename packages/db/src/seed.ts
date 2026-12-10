@@ -42,7 +42,11 @@ export async function seed(prisma: PrismaClient) {
       status: "PUBLISHED",
       publishedAt: new Date(),
       pipelineStages: {
-        create: DEFAULT_PIPELINE_STAGES.map((s, order) => ({ ...s, order })),
+        create: DEFAULT_PIPELINE_STAGES.map((s, order) => ({
+          ...s,
+          order,
+          organizationId: org.id,
+        })),
       },
     },
     include: { pipelineStages: { orderBy: { order: "asc" } } },

@@ -81,11 +81,13 @@ model Organization {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  parentAgency   Organization?  @relation("AgencyClients", fields: [parentAgencyId], references: [id], onDelete: SetNull)
-  clientAgencies Organization[] @relation("AgencyClients")
+  parentAgency   Organization?        @relation("AgencyClients", fields: [parentAgencyId], references: [id], onDelete: SetNull)
+  clientAgencies Organization[]       @relation("AgencyClients")
   memberships    Membership[]
   invitations    Invitation[]
   jobs           Job[]
+  pipelineStages PipelineStage[]
+  comments       ApplicationComment[]
   candidates     Candidate[]
   applications   Application[]
   lgpdAuditLogs  LgpdAuditLog[]
@@ -242,18 +244,21 @@ model Job {
 }
 
 model PipelineStage {
-  id        String    @id @default(uuid())
-  jobId     String
-  name      String
-  order     Int
-  type      StageType
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  organizationId String // repetido do Job para o filtro automático por empresa (issue #7)
+  jobId          String
+  name           String
+  order          Int
+  type           StageType
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   job          Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
   applications Application[]
 
   @@unique([jobId, order])
+  @@index([organizationId])
   @@map("pipeline_stages")
 }
 
@@ -309,15 +314,18 @@ model Application {
 }
 
 model ApplicationComment {
-  id            String   @id @default(uuid())
-  applicationId String
-  userId        String
-  content       String
-  createdAt     DateTime @default(now())
+  id             String   @id @default(uuid())
+  organizationId String // repetido da Application para o filtro automático por empresa (issue #7)
+  applicationId  String
+  userId         String
+  content        String
+  createdAt      DateTime @default(now())
 
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  user        User        @relation(fields: [userId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  application  Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id])
 
+  @@index([organizationId, applicationId])
   @@map("application_comments")
 }
 
