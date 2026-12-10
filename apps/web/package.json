@@ -17,7 +17,8 @@
     "react-dom": "19.3.1",
     "@plugse/platform": "workspace:*",
     "server-only": "0.0.1",
-    "@plugse/db": "workspace:*"
+    "@plugse/db": "workspace:*",
+    "@plugse/ui": "workspace:*"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.5.1",

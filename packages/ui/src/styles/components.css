@@ -1,0 +1,157 @@
+/* Gerado por `pnpm --filter @plugse/ui tokens` a partir de brand/components/bundle.css. Não edite à mão. */
+/* Plugse — componentes de interface (CSS puro, usa os tokens de tokens.css) */
+.pl, .pl *{box-sizing:border-box}
+.pl{font-family:var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ---------- Botão ---------- */
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:44px;padding:0 20px;border-radius:var(--radius-md);border:1.5px solid transparent;font:600 15px/1 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s, border-color .15s, color .15s}
+.pl-btn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pl-btn--primary{background:var(--accent);color:var(--on-accent)}
+.pl-btn--primary:hover{background:color-mix(in srgb, var(--accent) 88%, var(--ink))}
+.pl-btn--secondary{background:var(--surface);color:var(--ink);border-color:var(--ink-muted)}
+.pl-btn--secondary:hover{background:var(--surface-soft);border-color:var(--ink)}
+.pl-btn--ghost{background:transparent;color:var(--accent)}
+.pl-btn--ghost:hover{background:color-mix(in srgb, var(--accent) 10%, transparent)}
+.pl-btn--danger{background:var(--danger);color:var(--on-accent)}
+.pl-btn--sm{height:36px;padding:0 14px;font-size:14px;border-radius:var(--radius-sm)}
+.pl-btn--icon{width:44px;padding:0}
+.pl-btn--sm.pl-btn--icon{width:36px}
+.pl-btn[disabled],.pl-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Campo ---------- */
+.pl-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pl-field__label{font:600 14px/20px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-field__control{display:flex;align-items:center;gap:var(--space-2);height:44px;padding:0 14px;background:var(--surface);border:1.5px solid var(--ink-muted);border-radius:var(--radius-sm);color:var(--ink)}
+.pl-field__control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.pl-field__control svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-field__control input,.pl-field__control select{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:inherit;font:400 15px/1 var(--font-sans, Inter, system-ui, sans-serif)}
+.pl-field__control input::placeholder{color:var(--ink-muted);opacity:1}
+.pl-field__control select{appearance:none;cursor:pointer}
+.pl-field__hint{font:400 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-field--error .pl-field__control{border-color:var(--danger)}
+.pl-field--error .pl-field__hint{color:var(--danger)}
+
+/* ---------- Selo (Badge) ---------- */
+.pl-badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:var(--radius-pill);font:600 12px/1 var(--font-sans, Inter, system-ui, sans-serif);white-space:nowrap;background:var(--surface-soft);color:var(--ink);border:1px solid var(--border)}
+.pl-badge__dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pl-badge--brand{background:color-mix(in srgb, var(--accent) 12%, var(--surface));color:var(--accent);border-color:transparent}
+.pl-badge--success{background:color-mix(in srgb, var(--success) 12%, var(--surface));color:var(--success);border-color:transparent}
+.pl-badge--danger{background:color-mix(in srgb, var(--danger) 12%, var(--surface));color:var(--danger);border-color:transparent}
+.pl-badge--navy{background:var(--brand-deep);color:#fff;border-color:transparent}
+.pl-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);font:500 12px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+
+/* ---------- Avatar ---------- */
+.pl-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand-deep);color:#fff;font:700 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);overflow:hidden}
+.pl-avatar img{width:100%;height:100%;object-fit:cover}
+.pl-avatar--sm{width:28px;height:28px;font-size:11px}
+.pl-avatar--lg{width:56px;height:56px;font-size:20px}
+.pl-avatar--soft{background:var(--wave-3);color:var(--brand-navy)}
+
+/* ---------- Compatibilidade (MatchScore) ---------- */
+.pl-match{display:inline-flex;align-items:center;gap:var(--space-2);font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-match__bar{position:relative;width:64px;height:6px;border-radius:var(--radius-pill);background:var(--border);overflow:hidden}
+.pl-match__fill{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--brand-orange)}
+.pl-match__value{font:800 15px/1 var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);letter-spacing:-0.01em}
+.pl-match__label{font-weight:500;color:var(--ink-muted)}
+
+/* ---------- Cartão de candidato ---------- */
+.pl-cand{display:flex;flex-direction:column;gap:14px;padding:var(--space-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.pl-cand__head{display:flex;align-items:center;gap:12px;min-width:0}
+.pl-cand__who{min-width:0;flex:1}
+.pl-cand__name{margin:0;font:700 16px/22px var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-cand__meta{margin:2px 0 0;font:400 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-cand__why{margin:0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-soft);font:400 13px/19px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-cand__why b{font-weight:600}
+.pl-cand__tags{display:flex;flex-wrap:wrap;gap:6px}
+.pl-cand__foot{display:flex;flex-wrap:wrap;row-gap:10px;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.pl-cand__actions{display:flex;gap:var(--space-2);margin-left:auto}
+.pl-cand--compact{gap:10px;padding:12px}
+.pl-cand--compact .pl-cand__name{font-size:14px;line-height:20px}
+.pl-cand--compact .pl-cand__meta{font-size:12px;line-height:16px}
+
+/* ---------- Kanban ---------- */
+.pl-board{display:flex;gap:var(--space-4);align-items:flex-start;overflow-x:auto;padding-bottom:4px}
+.pl-col{flex:0 0 248px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.pl-col__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:2px 4px 4px}
+.pl-col__title{margin:0;font:600 12px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.pl-col__count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--border);font:600 12px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-col__add{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:1.5px dashed var(--ink-muted);border-radius:var(--radius-md);background:transparent;color:var(--ink-muted);font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer}
+.pl-col__add:hover{color:var(--accent);border-color:var(--accent)}
+.pl-col--done .pl-col__title{color:var(--success)}
+
+/* ---------- Cartão de vaga ---------- */
+.pl-job{display:flex;flex-direction:column;gap:14px;padding:var(--space-6);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.pl-job__top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4)}
+.pl-job__title{margin:0;font:700 20px/28px var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);letter-spacing:-0.01em;color:var(--ink)}
+.pl-job__meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 0;padding:0;list-style:none;font:400 14px/20px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-job__meta li{display:inline-flex;align-items:center;gap:6px}
+.pl-job__meta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-job__stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin:0;padding:12px 0 0;border-top:1px solid var(--border)}
+.pl-job__stat dt{font:600 12px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.pl-job__stat dd{margin:4px 0 0;font:800 24px/28px var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);letter-spacing:-0.02em;color:var(--ink)}
+.pl-job__stat dd small{font:500 13px/1 var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:0;color:var(--ink-muted);margin-left:4px}
+.pl-job__reach{display:flex;align-items:center;gap:var(--space-2);font:500 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-job__reach b{color:var(--ink);font-weight:600}
+.pl-job__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+
+/* ---------- Tabela ---------- */
+.pl-table-wrap{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto;background:var(--surface)}
+.pl-table{width:100%;border-collapse:collapse;font:400 14px/20px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink)}
+.pl-table th{position:sticky;top:0;text-align:left;padding:10px 16px;background:var(--surface-soft);border-bottom:1px solid var(--border);font:600 12px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);white-space:nowrap}
+.pl-table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.pl-table tbody tr:last-child td{border-bottom:0}
+.pl-table tbody tr:hover{background:var(--surface-soft)}
+.pl-table tr[aria-selected="true"]{background:color-mix(in srgb, var(--accent) 8%, var(--surface))}
+.pl-table .pl-num{text-align:right;font-variant-numeric:tabular-nums}
+.pl-table__person{display:flex;align-items:center;gap:10px;min-width:0}
+.pl-table__person div>b{display:block;font-weight:600}
+.pl-table__person div>span{display:block;font-size:13px;color:var(--ink-muted)}
+.pl-check{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+
+/* ---------- Abas ---------- */
+.pl-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);overflow-x:auto}
+.pl-tab{position:relative;display:inline-flex;align-items:center;gap:var(--space-2);height:44px;padding:0 14px;border:0;background:transparent;font:600 14px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted);cursor:pointer;white-space:nowrap}
+.pl-tab:hover{color:var(--ink)}
+.pl-tab[aria-selected="true"]{color:var(--ink)}
+.pl-tab[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.pl-tab:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:var(--radius-sm)}
+.pl-tab__count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:var(--radius-pill);background:var(--surface-soft);border:1px solid var(--border);font-size:12px;color:var(--ink-muted)}
+.pl-seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--radius-md);background:var(--surface-soft);border:1px solid var(--border)}
+.pl-seg button{height:32px;padding:0 14px;border:0;border-radius:9px;background:transparent;font:600 13px/1 var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted);cursor:pointer}
+.pl-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb, var(--brand-navy) 12%, transparent)}
+
+/* ---------- Modal ---------- */
+.pl-scrim{position:relative;display:flex;align-items:center;justify-content:center;padding:var(--space-6);background:color-mix(in srgb, var(--brand-navy) 55%, transparent)}
+.pl-modal{width:100%;max-width:480px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 16px 48px color-mix(in srgb, var(--brand-navy) 30%, transparent);overflow:hidden}
+.pl-modal__head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);padding:var(--space-6) var(--space-6) 0}
+.pl-modal__title{margin:0;font:700 20px/28px var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);color:var(--ink)}
+.pl-modal__body{padding:12px var(--space-6) var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);font:400 15px/22px var(--font-sans, Inter, system-ui, sans-serif);color:var(--ink-muted)}
+.pl-modal__body p{margin:0}
+.pl-modal__foot{display:flex;justify-content:flex-end;gap:var(--space-2);padding:var(--space-4) var(--space-6);background:var(--surface-soft);border-top:1px solid var(--border)}
+
+/* ---------- Aviso (Toast) ---------- */
+.pl-toast{display:flex;align-items:center;gap:12px;width:max-content;max-width:420px;padding:12px 12px 12px 16px;border-radius:var(--radius-md);background:var(--brand-deep);color:#fff;font:500 14px/20px var(--font-sans, Inter, system-ui, sans-serif);box-shadow:0 8px 24px color-mix(in srgb, var(--brand-navy) 25%, transparent)}
+.pl-toast__icon{display:inline-flex;flex:none;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center}
+.pl-toast__icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pl-toast--success .pl-toast__icon{background:#4ADE80;color:#0B1F3A}
+.pl-toast--danger .pl-toast__icon{background:#F87171;color:#0B1F3A}
+.pl-toast--info .pl-toast__icon{background:#FB923C;color:#0B1F3A}
+.pl-toast__msg{flex:1}
+.pl-toast__action{flex:none;height:32px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:transparent;color:#FDBA74;font:600 14px/1 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer}
+.pl-toast__action:hover{background:rgba(255,255,255,.08)}
+
+/* ---------- Navegação lateral ---------- */
+.pl-nav{display:flex;flex-direction:column;gap:var(--space-6);width:248px;padding:20px 12px;background:var(--brand-navy);color:#fff}
+.pl-nav__logo{display:block;height:30px;padding:0 10px}
+.pl-nav__logo img{height:100%}
+.pl-nav__group{display:flex;flex-direction:column;gap:2px}
+.pl-nav__label{padding:0 12px 6px;font:600 11px/16px var(--font-sans, Inter, system-ui, sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.pl-nav__item{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:var(--radius-sm);color:#CBD5E1;font:500 14px/1 var(--font-sans, Inter, system-ui, sans-serif);text-decoration:none}
+.pl-nav__item svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-nav__item:hover{background:rgba(255,255,255,.06);color:#fff}
+.pl-nav__item[aria-current="page"]{background:rgba(251,146,60,.14);color:#fff}
+.pl-nav__item[aria-current="page"] svg{color:#FB923C}
+.pl-nav__badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:var(--radius-pill);background:#C2410C;color:#fff;font:700 11px/20px var(--font-sans, Inter, system-ui, sans-serif);text-align:center}
+.pl-nav__foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.1);font:500 13px/18px var(--font-sans, Inter, system-ui, sans-serif);color:#CBD5E1}
+.pl-nav__foot b{display:block;color:#fff;font-weight:600}

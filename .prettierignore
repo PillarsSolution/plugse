@@ -3,3 +3,8 @@ pnpm-lock.yaml
 .next/
 node_modules/
 **/src/generated/
+
+# Gerados por pnpm --filter @plugse/ui tokens
+packages/ui/src/styles/tokens.css
+packages/ui/src/styles/tailwind-theme.css
+packages/ui/src/styles/components.css

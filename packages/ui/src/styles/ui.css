@@ -1,0 +1,42 @@
+/* Ajustes do pacote sobre o bundle da marca. Só tokens, nada de cor fixa. */
+
+/* Base da página: sem margem e com as cores do tema ativo. */
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* No bundle, o fundo do modal é relativo (para as prévias). No app ele cobre a tela. */
+.pl-scrim[data-state] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+/* Área dos toasts no canto superior direito. */
+.pl-toast-viewport {
+  position: fixed;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+
+.pl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
