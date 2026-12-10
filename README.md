@@ -22,6 +22,7 @@ O CI (GitHub Actions, `.github/workflows/ci.yml`) roda validação do schema, mi
 
 - `apps/web` — app Next.js (App Router, TypeScript strict).
 - `packages/db` — Prisma 7, schema em `prisma/schema/` (um arquivo por módulo), migrations e seed. `pnpm db:migrate` cria migration nova; `pnpm db:check` confere se migrations e schema batem.
+- `packages/platform` — sistema de módulos por plano (ADR-001): registro, direitos efetivos, `requireModule`, cotas e catálogo de planos.
 - `packages/config` — configurações compartilhadas de TypeScript e ESLint.
 - `docs/mvp.md` — escopo do piloto (o que está sendo construído agora).
 - `docs/adr/` — decisões de arquitetura (ADR-001: módulos ligados por plano).

@@ -63,3 +63,11 @@ Módulos da F3 (DISC e desafio, pesos, calibrador, TurboMatch, régua anti-churn
 - Mudar o que um plano inclui é uma alteração de dados, não de código.
 - Todo PR que cria funcionalidade precisa dizer a qual módulo ela pertence e passar pela checagem.
 - Há um custo inicial (issue #5) antes das funcionalidades da F1, aceito porque evita retrabalho quando o billing (F2) chegar.
+
+## Implementação (issue #5)
+
+- `packages/platform`: `defineModule` e `createRegistry` (valida duplicadas, dependências e ciclos), `resolveEntitlements` (função pura), `getEntitlements`, `requireModule`, `assertModule`, `consumeQuota` (atômico no Postgres, seguro com concorrência) e o catálogo inicial (`catalog.ts`, semeado por `pnpm db:seed` sem sobrescrever ajustes).
+- Tabelas em `packages/db/prisma/schema/plataforma.prisma`: `PlanModule`, `OrganizationModule` (com `reason` e `expiresAt`) e `QuotaUsage` (por período, ex.: `2026-12`).
+- `apps/web/src/modules/index.ts`: registro dos módulos do app. `apps/web/src/platform/server.ts` traz os atalhos de servidor; `EntitlementsProvider` e `<ModuleGate>` ficam em `apps/web/src/platform/`.
+- Componentes de cliente importam só `@plugse/platform/entitlements` e `@plugse/platform/module`, que não tocam no banco.
+- Limite de cota ausente no plano significa sem acesso; `null` significa ilimitado.

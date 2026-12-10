@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "db:migrate": "pnpm --filter @plugse/db migrate:dev",
     "db:deploy": "pnpm --filter @plugse/db migrate:deploy",
-    "db:seed": "pnpm --filter @plugse/db seed",
+    "db:seed": "pnpm --filter @plugse/db seed && pnpm --filter @plugse/platform seed",
     "db:check": "pnpm --filter @plugse/db check"
   },
   "devDependencies": {

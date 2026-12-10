@@ -1,0 +1,30 @@
+{
+  "name": "@plugse/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./entitlements": "./src/entitlements.ts",
+    "./module": "./src/module.ts",
+    "./catalog": "./src/catalog.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "tsx src/seed-catalog.ts"
+  },
+  "dependencies": {
+    "@plugse/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@plugse/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "dotenv": "18.0.10",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "tsx": "4.23.15"
+  }
+}
