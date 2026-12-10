@@ -10,7 +10,8 @@ export default defineModule({
   },
   nav: [
     { label: "Início", href: "/painel" },
-    { label: "Vagas", href: "/vagas" },
+    { label: "Vagas", href: "/painel/vagas" },
+    { label: "Equipe", href: "/painel/equipe" },
   ],
   permissions: ["vagas:gerenciar", "equipe:gerenciar"],
 });

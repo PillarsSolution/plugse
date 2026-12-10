@@ -7,17 +7,26 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { label: "Início", href: "/painel", icon: "home" as const },
+  { label: "Vagas", href: "/painel/vagas", icon: "briefcase" as const },
   { label: "Equipe", href: "/painel/equipe", icon: "users" as const },
 ];
 
-/** Menu lateral do painel. Os itens de vagas entram com as issues da F1. */
+function isCurrentItem(pathname: string, href: string): boolean {
+  if (href === "/painel") return pathname === "/painel";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Menu lateral do painel. */
 export function PainelNav({ userName, detail }: { userName: string; detail: string }) {
   const pathname = usePathname();
   return (
     <Sidebar
       logo={<LogoMenu />}
       groups={[
-        { label: "Geral", items: ITEMS.map((i) => ({ ...i, current: pathname === i.href })) },
+        {
+          label: "Geral",
+          items: ITEMS.map((i) => ({ ...i, current: isCurrentItem(pathname, i.href) })),
+        },
       ]}
       user={{ name: userName, detail }}
       renderLink={(item, content) => (
