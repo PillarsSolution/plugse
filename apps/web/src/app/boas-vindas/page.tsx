@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/auth/sessao";
 import { ActionForm } from "@/components/action-form";
-import { getActiveMembership } from "@/modules/core/equipe/servico";
+import { listMemberships } from "@/modules/core/equipe/servico";
 import { createOrganizationAction } from "./actions";
 import { OrganizationFields } from "./slug-field";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Boas-vindas | Plugse" };
 
 export default async function BoasVindasPage() {
   const session = await requireUser();
-  if (await getActiveMembership(getPrisma(), session.user.id)) redirect("/painel");
+  if ((await listMemberships(getPrisma(), session.user.id)).length > 0) redirect("/painel");
 
   return (
     <main className="pl pl-auth">

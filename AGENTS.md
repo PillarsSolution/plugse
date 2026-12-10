@@ -47,7 +47,7 @@ Modelo aprovado pelo Fernando em 10/12/2026.
 ## Regras técnicas
 
 1. **Módulos:** toda funcionalidade pertence a um módulo (`core` ou ativável). Pontos de entrada de módulos ativáveis chamam `requireModule` (e `consumeQuota` quando há cota), de `apps/web/src/platform/server.ts`; a interface usa `<ModuleGate>`. Componentes de cliente nunca importam `@plugse/platform` raiz, só `@plugse/platform/entitlements`. Módulos não importam código uns dos outros: usam eventos do Inngest. Ver ADR-001.
-2. **Isolamento por empresa:** nunca consulte dados de empresa sem o contexto da organização (`getOrgContext()`). Todo modelo de dados da empresa tem `organizationId`.
+2. **Isolamento por empresa:** toda página, server action e rota começa com `getOrgContext()` (`apps/web/src/platform/org-context.ts`) e lê e grava dados da empresa só por `ctx.db`, o Prisma restrito à empresa (`withOrganization`, em `packages/db/src/tenant.ts`). `getPrisma()` sem empresa fica para código de plataforma revisado (login, cadastro, convite por token). Todo modelo de dados da empresa tem `organizationId` e entra em `TENANT_MODELS` (um teste confere). Escritas aninhadas e SQL cru não são filtrados: informe o `organizationId` neles.
 3. **LGPD:** toda chamada de IA sobre um candidato grava `LgpdAuditLog`. A IA nunca reprova sozinha; mostrar score sempre com pontos fortes, lacunas e perguntas.
 4. **Dados pessoais:** não registre nome, e-mail, telefone ou currículo em logs, Sentry ou mensagens de erro.
 5. **Cores e fontes:** só pelos tokens; nada de hex no código de componentes.

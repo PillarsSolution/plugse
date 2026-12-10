@@ -1,12 +1,18 @@
 // @vitest-environment node
-import { createPrismaClient, type PrismaClient } from "@plugse/db";
+import {
+  createPrismaClient,
+  withOrganization,
+  type PrismaClient,
+  type TenantPrismaClient,
+} from "@plugse/db";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   acceptInvitation,
   changeMemberRole,
   createOrganizationForUser,
   findInvitationByToken,
-  getActiveMembership,
+  listMemberships,
+  pickActiveMembership,
   getTeam,
   inviteMember,
   removeMember,
@@ -22,6 +28,7 @@ const NOW = new Date("2026-12-10T12:00:00Z");
 describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
   const prisma: PrismaClient = hasDb ? createPrismaClient() : (undefined as never);
   let owner: Actor;
+  let db: TenantPrismaClient;
 
   const cleanup = async () => {
     await prisma.organization.deleteMany({ where: { slug: { startsWith: SLUG } } });
@@ -46,10 +53,11 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
       cnpj: "11.222.333/0001-81",
     });
     owner = { userId: u.id, organizationId: org.id, role: "OWNER" };
+    db = withOrganization(prisma, org.id);
   });
 
   it("primeiro acesso cria a empresa com a pessoa como Proprietária", async () => {
-    const active = await getActiveMembership(prisma, owner.userId);
+    const active = pickActiveMembership(await listMemberships(prisma, owner.userId));
     expect(active?.role).toBe("OWNER");
     expect(active?.organization.slug).toBe(SLUG);
     const org = await prisma.organization.findUniqueOrThrow({
@@ -80,7 +88,7 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
   });
 
   it("convite aceito com o e-mail certo vira membro com o papel do convite", async () => {
-    const { token } = await inviteMember(prisma, owner, {
+    const { token } = await inviteMember(db, owner, {
       email: `Recrutador${DOMAIN}`,
       role: "RECRUITER",
       now: NOW,
@@ -108,7 +116,7 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
   });
 
   it("convite expira em 7 dias", async () => {
-    const { token } = await inviteMember(prisma, owner, {
+    const { token } = await inviteMember(db, owner, {
       email: `tarde${DOMAIN}`,
       role: "ADMIN",
       now: NOW,
@@ -125,20 +133,20 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
   });
 
   it("convidar de novo cancela o convite anterior; convite cancelado não vale", async () => {
-    const first = await inviteMember(prisma, owner, {
+    const first = await inviteMember(db, owner, {
       email: `ana${DOMAIN}`,
       role: "RECRUITER",
       now: NOW,
     });
-    await inviteMember(prisma, owner, { email: `ana${DOMAIN}`, role: "ADMIN", now: NOW });
+    await inviteMember(db, owner, { email: `ana${DOMAIN}`, role: "ADMIN", now: NOW });
     expect((await findInvitationByToken(prisma, first.token, NOW))?.status).toBe("revoked");
 
-    const team = await getTeam(prisma, owner.organizationId, NOW);
+    const team = await getTeam(db, NOW);
     expect(team.invitations).toHaveLength(1);
     expect(team.invitations[0]?.role).toBe("ADMIN");
 
-    await revokeInvitation(prisma, owner, team.invitations[0]!.id, NOW);
-    expect((await getTeam(prisma, owner.organizationId, NOW)).invitations).toHaveLength(0);
+    await revokeInvitation(db, owner, team.invitations[0]!.id, NOW);
+    expect((await getTeam(db, NOW)).invitations).toHaveLength(0);
   });
 
   it("papéis são aplicados nas ações", async () => {
@@ -157,21 +165,21 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
     });
 
     await expect(
-      inviteMember(prisma, rec.actor, { email: `x${DOMAIN}`, role: "RECRUITER" }),
+      inviteMember(db, rec.actor, { email: `x${DOMAIN}`, role: "RECRUITER" }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(changeMemberRole(prisma, admin.actor, rec.m.id, "ADMIN")).rejects.toMatchObject({
+    await expect(changeMemberRole(db, admin.actor, rec.m.id, "ADMIN")).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
-    await expect(removeMember(prisma, admin.actor, ownerMembership.id)).rejects.toMatchObject({
+    await expect(removeMember(db, admin.actor, ownerMembership.id)).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
-    await expect(removeMember(prisma, rec.actor, rec2.m.id)).rejects.toMatchObject({
+    await expect(removeMember(db, rec.actor, rec2.m.id)).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
 
-    expect((await changeMemberRole(prisma, owner, rec.m.id, "ADMIN")).role).toBe("ADMIN");
-    await removeMember(prisma, admin.actor, rec2.m.id);
-    expect((await getTeam(prisma, owner.organizationId)).members).toHaveLength(3);
+    expect((await changeMemberRole(db, owner, rec.m.id, "ADMIN")).role).toBe("ADMIN");
+    await removeMember(db, admin.actor, rec2.m.id);
+    expect((await getTeam(db)).members).toHaveLength(3);
   });
 
   it("não age sobre membros de outra empresa", async () => {
@@ -185,14 +193,30 @@ describe.skipIf(!hasDb)("empresa, equipe e convites (banco)", () => {
     const otherMembership = await prisma.membership.findFirstOrThrow({
       where: { organizationId: otherOrg.id },
     });
-    await expect(removeMember(prisma, owner, otherMembership.id)).rejects.toMatchObject({
+    await expect(removeMember(db, owner, otherMembership.id)).rejects.toMatchObject({
       code: "MEMBER_NOT_FOUND",
     });
   });
 
   it("já membro não recebe convite", async () => {
     await expect(
-      inviteMember(prisma, owner, { email: `DONA${DOMAIN}`, role: "ADMIN" }),
+      inviteMember(db, owner, { email: `DONA${DOMAIN}`, role: "ADMIN" }),
     ).rejects.toMatchObject({ code: "ALREADY_MEMBER" });
+  });
+});
+
+describe("pickActiveMembership", () => {
+  const m = (id: string) => ({
+    membershipId: `m-${id}`,
+    userId: "u",
+    role: "ADMIN" as const,
+    organization: { id, name: id, slug: id },
+  });
+
+  it("usa a empresa da sessão se a pessoa ainda fizer parte; senão a mais antiga", () => {
+    expect(pickActiveMembership([m("a"), m("b")], "b")?.organization.id).toBe("b");
+    expect(pickActiveMembership([m("a"), m("b")], "removida")?.organization.id).toBe("a");
+    expect(pickActiveMembership([m("a"), m("b")], null)?.organization.id).toBe("a");
+    expect(pickActiveMembership([], "a")).toBeNull();
   });
 });

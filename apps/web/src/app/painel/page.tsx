@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireMembership } from "@/auth/sessao";
+import { getOrgContext } from "@/platform/org-context";
 
 export const metadata: Metadata = { title: "Painel | Plugse" };
 
 export default async function PainelPage() {
-  const { session } = await requireMembership();
-  const firstName = session.user.name.split(" ")[0];
+  const { user } = await getOrgContext();
+  const firstName = user.name.split(" ")[0];
   return (
     <section>
       <h1>Olá{firstName ? `, ${firstName}` : ""}!</h1>
