@@ -16,7 +16,8 @@
     "db:migrate": "pnpm --filter @plugse/db migrate:dev",
     "db:deploy": "pnpm --filter @plugse/db migrate:deploy",
     "db:seed": "pnpm --filter @plugse/db seed && pnpm --filter @plugse/platform seed",
-    "db:check": "pnpm --filter @plugse/db check"
+    "db:check": "pnpm --filter @plugse/db check",
+    "db:preparar-ambiente": "pnpm --filter @plugse/db generate && pnpm db:deploy && pnpm --filter @plugse/platform seed && pnpm --filter @plugse/db seed:demo-se-vazio"
   },
   "devDependencies": {
     "prettier": "3.10.2",

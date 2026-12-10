@@ -16,7 +16,7 @@ projeto, cada PR copiaria dados reais de candidatos para um ambiente de teste, o
 sem necessidade. Por isso:
 
 - **plugse-producao**: só produção. Sem integração de previews. Backup por PITR (ver `runbooks/backup-e-restauracao.md`).
-- **plugse-homolog**: a branch principal é a homologação, com dados fictícios (`pnpm db:seed`). Cada PR ganha
+- **plugse-homolog**: a branch principal é a homologação, com dados fictícios (a "Empresa Demo", criada sozinha no primeiro build). Cada PR ganha
   uma branch `preview/<branch>` copiada dela, apagada quando a branch do Git some.
 
 Os dois na região **AWS São Paulo (aws-sa-east-1)**, a mesma das funções da Vercel (`gru1`, em `apps/web/vercel.json`).
@@ -24,7 +24,7 @@ Os dois na região **AWS São Paulo (aws-sa-east-1)**, a mesma das funções da 
 ## Como o código chega em cada ambiente
 
 - **PR aberto** → a Vercel (projeto `plugse-homolog`) cria um preview; a integração do Neon cria a branch do banco
-  e injeta `DATABASE_URL`/`DATABASE_URL_UNPOOLED`; o build roda `prisma migrate deploy` nela.
+  e injeta `DATABASE_URL`/`DATABASE_URL_UNPOOLED`; o build roda `pnpm db:preparar-ambiente` nela: migrations, catálogo de planos (em todo ambiente, inclusive produção) e, só em homologação e previews, a Empresa Demo se ainda não existir.
 - **Merge na `main`** → o mesmo projeto publica em homolog.plugse.com.br e aplica as migrations no banco de homologação.
 - **Release** → o Fernando cria uma tag `vX.Y.Z` num commit da `main` (por exemplo, em Releases no GitHub).
   O workflow `.github/workflows/release.yml` pede aprovação no environment `producao` e move a branch `producao`
@@ -81,6 +81,6 @@ por ambiente) e o provedor de IA.
    duas chaves: uma de produção e uma de teste.
 7. **GitHub**: Settings → Environments → `producao`, com o Fernando como revisor obrigatório (se o plano da
    organização não oferecer revisores em repositório privado, a tag continua sendo o controle: só o Fernando cria tags).
-8. **Dados de homologação**: com a URL direta do banco homolog, rodar `pnpm db:deploy && pnpm db:seed`.
+8. **Dados de homologação**: automáticos no build (veja acima). Para recriar a Empresa Demo do zero, apague-a no banco e faça um redeploy.
 9. **Primeira release**: criar a tag `v0.1.0` na `main` e aprovar o job; conferir `https://app.plugse.com.br/api/saude`.
 10. **Backup**: fazer o teste de restauração de `runbooks/backup-e-restauracao.md` e registrar a data lá.
