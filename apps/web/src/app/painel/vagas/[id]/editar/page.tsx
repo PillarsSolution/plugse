@@ -3,13 +3,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { appUrl } from "@/lib/app-url";
 import {
   canManageJobs,
+  CONFIDENTIAL_COMPANY_LABEL,
   JOB_STATUS_LABEL,
   parseScreeningQuestions,
   type JobStatus,
 } from "@/modules/core/vagas/catalogo";
+import { BlocoCompartilhar } from "@/modules/core/vagas/componentes-publicos/bloco-compartilhar";
 import { activeJobsLimitMessage } from "@/modules/core/vagas/erros";
+import { jobPublicPath, jobShortPath } from "@/modules/core/vagas/link-curto";
 import {
   getOrganizationJob,
   listOrganizationJobs,
@@ -31,7 +35,7 @@ const STATUS_TONE: Record<JobStatus, BadgeTone> = {
 };
 
 export default async function EditarVagaPage({ params }: { params: Promise<{ id: string }> }) {
-  const { actor, db } = await getOrgContext();
+  const { actor, db, organization } = await getOrgContext();
   if (!canManageJobs(actor.role)) redirect("/painel/vagas");
 
   const entitlements = await requireModule("core");
@@ -66,6 +70,9 @@ export default async function EditarVagaPage({ params }: { params: Promise<{ id:
             {JOB_STATUS_LABEL[job.status]}
           </Badge>
           {job.isConfidential && <Badge tone="navy">Confidencial</Badge>}
+          <Badge>
+            {job.viewsCount === 1 ? "1 visualização" : `${job.viewsCount} visualizações`}
+          </Badge>
         </div>
         <div className={s.cardActions}>
           {(job.status === "DRAFT" || job.status === "PAUSED") && (
@@ -100,6 +107,19 @@ export default async function EditarVagaPage({ params }: { params: Promise<{ id:
           )}
         </div>
       </section>
+
+      {job.status === "PUBLISHED" && (
+        <BlocoCompartilhar
+          heading="Divulgação da vaga"
+          title={job.title}
+          companyDisplayName={job.isConfidential ? CONFIDENTIAL_COMPANY_LABEL : organization.name}
+          isConfidential={job.isConfidential}
+          shortCode={job.shortCode}
+          jobSlug={job.slug}
+          shortUrl={appUrl(jobShortPath(job.shortCode))}
+          publicUrl={jobPublicPath(job, organization.slug)}
+        />
+      )}
 
       <JobForm
         mode="edit"

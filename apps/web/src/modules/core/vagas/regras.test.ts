@@ -171,6 +171,7 @@ describe("regras e validação de vaga", () => {
     const baseJob = {
       id: "job-1",
       slug: "gerente-de-loja",
+      shortCode: "k9x4m2p8",
       title: "Gerente de Loja",
       description: "Gestão da operação diária e equipe de atendimento.",
       department: "Operações",
