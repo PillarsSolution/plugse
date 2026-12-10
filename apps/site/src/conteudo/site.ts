@@ -12,11 +12,11 @@ export const SITE = {
   emailContato: "ola@plugse.com.br",
 } as const;
 
-export const MENU = [
+const MENU_COMPLETO = [
   { href: "#como-funciona", rotulo: "Como funciona" },
   { href: "#para-quem", rotulo: "Para quem é" },
   { href: "#planos", rotulo: "Planos" },
-] as const;
+];
 
 export const CTA_PRINCIPAL = "Entrar na lista de espera";
 
@@ -123,7 +123,9 @@ export const PLANOS = {
   titulo: "Comece grátis e cresça quando precisar.",
   texto:
     "Todos os planos têm página de carreiras, candidatura sem login, triagem explicada e quadro de etapas. Os preços de lançamento serão combinados com as empresas do piloto.",
-  // Decisão pendente com o Fernando (doc, "Para decidir"). Recomendado: sem preço no piloto.
+  // Decisão do Fernando (10/12/2026): seção de planos oculta por enquanto. Ligar quando os
+  // planos do piloto estiverem fechados. mostrarPrecos só vale com a seção visível.
+  mostrarSecao: false,
   mostrarPrecos: false,
   precoOculto: "Preço de lançamento sob consulta",
   // Limites de packages/platform/src/catalog.ts. Se o catálogo mudar, atualize aqui.
@@ -228,3 +230,5 @@ export const EMAIL_CONFIRMACAO = {
   texto: (nome: string) =>
     `Olá, ${nome}! Recebemos seu cadastro. Estamos liberando o Plugse para um grupo pequeno de empresas e vamos falar com você em breve para combinar o acesso. Se não foi você que se cadastrou, é só responder este e-mail que apagamos seus dados. Equipe Plugse.`,
 };
+
+export const MENU = MENU_COMPLETO.filter((i) => i.href !== "#planos" || PLANOS.mostrarSecao);

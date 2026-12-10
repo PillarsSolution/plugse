@@ -71,16 +71,18 @@ export function FormularioListaEspera() {
           ))}
         </select>
       </Field>
-      <Field label="Plano de interesse (opcional)">
-        <select name="plano" defaultValue={planoDaUrl} key={planoDaUrl}>
-          <option value="">Ainda não sei</option>
-          {PLANOS.lista.map((p) => (
-            <option key={p.chave} value={p.chave}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
-      </Field>
+      {PLANOS.mostrarSecao && (
+        <Field label="Plano de interesse (opcional)">
+          <select name="plano" defaultValue={planoDaUrl} key={planoDaUrl}>
+            <option value="">Ainda não sei</option>
+            {PLANOS.lista.map((p) => (
+              <option key={p.chave} value={p.chave}>
+                {p.nome}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       {/* Armadilha para robôs: escondida de pessoas e de leitores de tela. */}
       <input
         type="text"

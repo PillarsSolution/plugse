@@ -78,84 +78,90 @@ export default function Home() {
         </dl>
       </section>
 
-      <section id="planos" className="bloco" aria-labelledby="planos-titulo">
-        <h2 id="planos-titulo">{PLANOS.titulo}</h2>
-        <p className="bloco__intro">{PLANOS.texto}</p>
-        <div className="planos" role="region" aria-label="Comparação dos planos" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <td />
-                {PLANOS.lista.map((p) => (
-                  <th key={p.chave} scope="col" data-plano={p.chave}>
-                    <span className="planos__nome">{p.nome}</span>
-                    <span className="planos__para">{p.paraQuem}</span>
-                    <span className="planos__preco">
-                      {PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}
-                    </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Vagas ativas</th>
-                {PLANOS.lista.map((p) => (
-                  <td key={p.chave}>{p.vagasAtivas}</td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row">Triagens com IA</th>
-                {PLANOS.lista.map((p) => (
-                  <td key={p.chave}>{p.triagens}</td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row">Retorno automático por e-mail</th>
-                {PLANOS.lista.map((p) => (
-                  <td key={p.chave}>{p.retornoAutomatico ? "Incluído" : "Não incluído"}</td>
-                ))}
-              </tr>
-              <tr>
-                <td />
-                {PLANOS.lista.map((p) => (
-                  <td key={p.chave} data-plano={p.chave}>
-                    <Link
-                      href={`?plano=${p.chave}#lista-de-espera`}
-                      className={buttonClass({ variant: "secondary", size: "sm" })}
-                      scroll={false}
-                      aria-label={`Entrar na lista de espera com o plano ${p.nome}`}
-                    >
-                      Escolher {p.nome}
-                    </Link>
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <ul className="planos-lista">
-          {PLANOS.lista.map((p) => (
-            <li key={p.chave}>
-              <h3>{p.nome}</h3>
-              <p>{p.paraQuem}</p>
-              <p className="planos__preco">{PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}</p>
-              <ul>
-                <li>{p.vagasAtivas}</li>
-                <li>{p.triagens}</li>
-                <li>Retorno automático por e-mail{p.retornoAutomatico ? "" : ": não incluído"}</li>
-              </ul>
-              <Link
-                href={`?plano=${p.chave}#lista-de-espera`}
-                className={buttonClass({ variant: "secondary", size: "sm" })}
-                scroll={false}
-              >
-                Escolher {p.nome}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {PLANOS.mostrarSecao && (
+        <section id="planos" className="bloco" aria-labelledby="planos-titulo">
+          <h2 id="planos-titulo">{PLANOS.titulo}</h2>
+          <p className="bloco__intro">{PLANOS.texto}</p>
+          <div className="planos" role="region" aria-label="Comparação dos planos" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <td />
+                  {PLANOS.lista.map((p) => (
+                    <th key={p.chave} scope="col" data-plano={p.chave}>
+                      <span className="planos__nome">{p.nome}</span>
+                      <span className="planos__para">{p.paraQuem}</span>
+                      <span className="planos__preco">
+                        {PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Vagas ativas</th>
+                  {PLANOS.lista.map((p) => (
+                    <td key={p.chave}>{p.vagasAtivas}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Triagens com IA</th>
+                  {PLANOS.lista.map((p) => (
+                    <td key={p.chave}>{p.triagens}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">Retorno automático por e-mail</th>
+                  {PLANOS.lista.map((p) => (
+                    <td key={p.chave}>{p.retornoAutomatico ? "Incluído" : "Não incluído"}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td />
+                  {PLANOS.lista.map((p) => (
+                    <td key={p.chave} data-plano={p.chave}>
+                      <Link
+                        href={`?plano=${p.chave}#lista-de-espera`}
+                        className={buttonClass({ variant: "secondary", size: "sm" })}
+                        scroll={false}
+                        aria-label={`Entrar na lista de espera com o plano ${p.nome}`}
+                      >
+                        Escolher {p.nome}
+                      </Link>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul className="planos-lista">
+            {PLANOS.lista.map((p) => (
+              <li key={p.chave}>
+                <h3>{p.nome}</h3>
+                <p>{p.paraQuem}</p>
+                <p className="planos__preco">
+                  {PLANOS.mostrarPrecos ? p.preco : PLANOS.precoOculto}
+                </p>
+                <ul>
+                  <li>{p.vagasAtivas}</li>
+                  <li>{p.triagens}</li>
+                  <li>
+                    Retorno automático por e-mail{p.retornoAutomatico ? "" : ": não incluído"}
+                  </li>
+                </ul>
+                <Link
+                  href={`?plano=${p.chave}#lista-de-espera`}
+                  className={buttonClass({ variant: "secondary", size: "sm" })}
+                  scroll={false}
+                >
+                  Escolher {p.nome}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section id="lista-de-espera" className="espera" aria-labelledby="lista-titulo">
         <div className="espera__texto">

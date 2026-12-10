@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PLANOS } from "@/conteudo/site";
 import Home from "./page";
@@ -17,34 +17,22 @@ describe("Home", () => {
       "Da vaga publicada à pessoa contratada, em quatro passos.",
       "Feito para quem contrata sem ter um RH grande.",
       "IA que explica, gente que decide.",
-      "Comece grátis e cresça quando precisar.",
       "Seja uma das primeiras empresas a usar o Plugse.",
       "Perguntas frequentes",
     ]);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/caminho mais curto/);
   });
 
-  it("mostra os planos sem preço enquanto mostrarPrecos estiver desligado", () => {
-    expect(PLANOS.mostrarPrecos).toBe(false);
+  it("oculta os planos enquanto mostrarSecao estiver desligado", () => {
+    expect(PLANOS.mostrarSecao).toBe(false);
     const { container } = render(<Home />);
-    const planos = container.querySelector("#planos")!;
-    expect(within(planos as HTMLElement).queryByText(/R\$/)).toBeNull();
-    expect(within(planos as HTMLElement).getAllByText(PLANOS.precoOculto)).toHaveLength(
-      2 * PLANOS.lista.length,
-    );
+    expect(container.querySelector("#planos")).toBeNull();
+    expect(screen.queryByText(/R\$/)).toBeNull();
+    expect(screen.queryByLabelText(/Plano de interesse/)).toBeNull();
   });
 
-  it("cada plano leva à lista de espera com o plano escolhido", () => {
-    const { container } = render(<Home />);
-    const links = [...container.querySelectorAll("[data-plano] a")].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(links).toEqual(PLANOS.lista.map((p) => `?plano=${p.chave}#lista-de-espera`));
-  });
-
-  it("o formulário vem com o plano da URL e o consentimento desmarcado", () => {
+  it("o consentimento vem desmarcado e é obrigatório", () => {
     render(<Home />);
-    expect((screen.getByLabelText(/Plano de interesse/) as HTMLSelectElement).value).toBe("pro-ia");
     const caixa = screen.getByRole("checkbox") as HTMLInputElement;
     expect(caixa.checked).toBe(false);
     expect(caixa.required).toBe(true);
