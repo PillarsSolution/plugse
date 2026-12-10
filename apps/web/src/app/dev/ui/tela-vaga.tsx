@@ -24,7 +24,7 @@ import {
   ToastProvider,
   type BadgeTone,
 } from "@plugse/ui";
-import Image from "next/image";
+import { LogoMenu } from "@/components/logo-menu";
 import { useEffect, useMemo, useState } from "react";
 import s from "./tela-vaga.module.css";
 
@@ -159,16 +159,7 @@ export function TelaVaga({ initialTheme }: { initialTheme: Theme }) {
       <div className={s.frame} data-theme={theme}>
         <div className={s.app}>
           <Sidebar
-            logo={
-              <Image
-                src="/plugse-logo-negativo.svg"
-                alt="Plugse"
-                width={125}
-                height={40}
-                style={{ width: "auto", height: 40 }}
-                priority
-              />
-            }
+            logo={<LogoMenu />}
             groups={[
               {
                 label: "Geral",
@@ -230,7 +221,7 @@ export function TelaVaga({ initialTheme }: { initialTheme: Theme }) {
             </div>
 
             <dl className={s.stats}>
-              <div className={`${s.stat} ${s.reach}`} data-theme="dark">
+              <div className={`${s.stat} ${s.reach}`}>
                 <dt>Alcance</dt>
                 <dd>
                   3.412<small>pessoas em 8 canais</small>

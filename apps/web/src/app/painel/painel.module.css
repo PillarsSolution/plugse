@@ -45,7 +45,8 @@
   font: 400 16px/24px var(--font-sans);
   color: var(--ink-muted);
 }
-.main a {
+/* Links de texto; os botões (pl-btn) mantêm a cor própria. */
+.main a:not(:global(.pl-btn)) {
   color: var(--accent);
 }
 .card {

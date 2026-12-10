@@ -82,19 +82,14 @@
   color: var(--ink-muted);
   margin-left: 6px;
 }
-/* Alcance: bloco em brand-deep. O tema escuro é aplicado só nele (data-theme="dark"),
-   para o texto claro vir dos tokens e não de cores fixas. */
+/* Alcance: o único destaque colorido da faixa de números, em pêssego claro. */
 .reach {
-  background: var(--brand-deep);
-  border-color: var(--brand-deep);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
 }
-/* Dentro do bloco o tema é escuro; no tema claro da página o fundo volta ao navy da marca. */
-.frame[data-theme="light"] .reach {
-  background: var(--brand-navy);
-  border-color: var(--brand-navy);
-}
+.reach dt,
 .reach dd small {
-  color: var(--wave-2);
+  color: var(--on-accent-soft);
 }
 .work {
   display: grid;

@@ -4,10 +4,13 @@
 [data-theme="light"] {
   color-scheme: light;
   --surface: #FFFFFF;
-  --surface-soft: #FFF9F5;
+  --surface-soft: #F8FAFC;
   --ink: #0B1F3A;
-  --ink-muted: #52525B;
-  --border: #E4E4E7;
+  --ink-muted: #475569;
+  --border: #E2E8F0;
+  --surface-muted: #F1F5F9;
+  --accent-soft: #FFF7ED;
+  --on-accent-soft: #9A3412;
   --brand-navy: #0B1F3A;
   --brand-deep: #0B1F3A;
   --brand-orange: #EA580C;
@@ -26,6 +29,9 @@
   --ink: #F8FAFC;
   --ink-muted: #CBD5E1;
   --border: #1E3354;
+  --surface-muted: #162B4D;
+  --accent-soft: #2B2320;
+  --on-accent-soft: #FDBA74;
   --brand-navy: #0B1F3A;
   --brand-deep: #1E3A66;
   --brand-orange: #FB923C;
