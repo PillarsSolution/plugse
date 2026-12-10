@@ -1,0 +1,50 @@
+// Plataforma: catálogo de módulos por plano e exceções por empresa (ADR-001).
+// A chave do módulo (moduleKey) é a mesma do manifesto em apps/web/src/modules/<chave>/module.ts.
+
+// O que cada plano liga, com limites. Ex.: (ESSENCIAL, "triagem-ia", { "triagens": 150 }).
+model PlanModule {
+  id        String   @id @default(uuid())
+  plan      PlanTier
+  moduleKey String
+  enabled   Boolean  @default(true)
+  limits    Json     @default("{}") // { "<cota>": número | null (ilimitado) }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([plan, moduleKey])
+  @@map("plan_modules")
+}
+
+// Exceção por empresa: add-on, piloto, cortesia ou bloqueio. Vence o plano enquanto não expirar.
+model OrganizationModule {
+  id             String    @id @default(uuid())
+  organizationId String
+  moduleKey      String
+  enabled        Boolean
+  limits         Json? // sobrescreve só as cotas informadas
+  reason         String // ex.: "piloto", "add-on", "cortesia"
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, moduleKey])
+  @@map("organization_modules")
+}
+
+// Consumo de cotas por período (ex.: triagens de IA no mês "2026-12").
+model QuotaUsage {
+  id             String   @id @default(uuid())
+  organizationId String
+  moduleKey      String
+  quota          String
+  period         String
+  used           Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, moduleKey, quota, period])
+  @@map("quota_usages")
+}

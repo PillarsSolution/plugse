@@ -21,7 +21,7 @@ Plugse: ATS com IA para PMEs brasileiras e consultorias de RH. Interface, textos
 
 ## Regras
 
-1. **Módulos:** toda funcionalidade pertence a um módulo (`core` ou ativável). Pontos de entrada de módulos ativáveis chamam `requireModule`; a interface usa `<ModuleGate>`. Módulos não importam código uns dos outros: usam eventos do Inngest. Ver ADR-001.
+1. **Módulos:** toda funcionalidade pertence a um módulo (`core` ou ativável). Pontos de entrada de módulos ativáveis chamam `requireModule` (e `consumeQuota` quando há cota), de `apps/web/src/platform/server.ts`; a interface usa `<ModuleGate>`. Componentes de cliente nunca importam `@plugse/platform` raiz, só `@plugse/platform/entitlements`. Módulos não importam código uns dos outros: usam eventos do Inngest. Ver ADR-001.
 2. **Isolamento por empresa:** nunca consulte dados de empresa sem o contexto da organização (`getOrgContext()`). Todo modelo de dados da empresa tem `organizationId`.
 3. **LGPD:** toda chamada de IA sobre um candidato grava `LgpdAuditLog`. A IA nunca reprova sozinha; mostrar score sempre com pontos fortes, lacunas e perguntas.
 4. **Dados pessoais:** não registre nome, e-mail, telefone ou currículo em logs, Sentry ou mensagens de erro.

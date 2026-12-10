@@ -92,6 +92,8 @@ model Organization {
   // Campos de volta exigidos pelo Prisma para tabelas de módulos (não usar no core)
   screenings ApplicationScreening[]
   embeddings CandidateEmbedding[]
+  modules    OrganizationModule[]
+  quotaUsage QuotaUsage[]
 
   @@map("organizations")
 }
