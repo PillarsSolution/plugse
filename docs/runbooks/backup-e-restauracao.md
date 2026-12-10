@@ -18,8 +18,8 @@ Sem mexer em produção:
 
 1. No `plugse-producao`, crie uma branch nova a partir de um horário passado ("Create branch" → "Past data"),
    chamada `teste-restauracao-AAAA-MM-DD`.
-2. Conecte nela (`psql "<url da branch>"`) e confira: `SELECT count(*) FROM "Organization";`,
-   o mesmo para `"User"` e `"Job"`, comparando com a produção.
+2. Conecte nela (`psql "<url da branch>"`) e confira: `SELECT count(*) FROM organizations;`,
+   o mesmo para as tabelas de usuários e vagas, comparando com a produção.
 3. Apague a branch de teste.
 4. Anote abaixo.
 
