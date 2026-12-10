@@ -2,22 +2,22 @@
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "^generate"],
+      "dependsOn": ["^build", "^generate", "generate"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "lint": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "typecheck": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "test": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["^generate", "generate"]
     },
     "generate": {
       "cache": false
