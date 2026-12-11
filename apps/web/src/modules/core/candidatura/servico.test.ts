@@ -2,7 +2,7 @@
 import { createPrismaClient, type PrismaClient } from "@plugse/db";
 import { seedPlanCatalog } from "@plugse/platform/catalog";
 import { NextRequest } from "next/server";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PUT as putLocalUpload } from "@/app/api/candidaturas/upload-local/route";
 import type { ApplicationCreatedEventData } from "@/lib/inngest";
 import type { Actor } from "@/modules/core/equipe/servico";
@@ -221,14 +221,14 @@ describe.skipIf(!hasDb)("candidatura web sem login (banco)", () => {
       ),
     ).rejects.toMatchObject({ code: "ALREADY_APPLIED" });
 
-    // Vaga 2 com MESMO E-MAIL (e novo telefone): reaproveita o candidato
+    // Vaga 2 com MESMO E-MAIL (tentando outro nome e outro telefone): reaproveita sem sobrescrever dados pessoais
     const later = new Date("2026-12-15T10:00:00Z");
     const key2 = await uploadValidPdf(job2Id);
     const byEmail = await submitPublicApplication(
       prisma,
       {
         jobId: job2Id,
-        name: "Carlos Eduardo Lima",
+        name: "Tentativa Sobrescrever Nome",
         email: `carlos${EMAIL_DOMAIN}`,
         phone: "(31) 99888-7766",
         resumeKey: key2,
@@ -239,23 +239,42 @@ describe.skipIf(!hasDb)("candidatura web sem login (banco)", () => {
     expect(byEmail.reusedCandidate).toBe(true);
     expect(byEmail.candidateId).toBe(first.candidateId);
 
-    // Vaga 3 com MESMO TELEFONE (e outro e-mail): também reaproveita o mesmo candidato
+    const afterEmailReuse = await prisma.candidate.findUniqueOrThrow({
+      where: { id: first.candidateId },
+    });
+    expect(afterEmailReuse.name).toBe("Carlos Lima");
+    expect(afterEmailReuse.email).toBe(`carlos${EMAIL_DOMAIN}`);
+    expect(afterEmailReuse.phone).toBe("+5531991234567");
+    expect(afterEmailReuse.resumeUrl).toBe(key2);
+    expect(afterEmailReuse.lgpdConsentAt).toEqual(later);
+
+    // Vaga 3 com MESMO TELEFONE original (e outro nome/e-mail): reaproveita sem sobrescrever nome ou e-mail
+    const later2 = new Date("2026-12-16T10:00:00Z");
     const key3 = await uploadValidPdf(job3Id);
     const byPhone = await submitPublicApplication(
       prisma,
       {
         jobId: job3Id,
-        name: "Carlos Eduardo Lima",
+        name: "Outra Pessoa Mesmo Telefone",
         email: `carlos.novo${EMAIL_DOMAIN}`,
-        phone: "31998887766",
+        phone: "31991234567",
         resumeKey: key3,
         lgpdConsent: true,
       },
-      { now: later, publishApplicationCreated: nopPublish },
+      { now: later2, publishApplicationCreated: nopPublish },
     );
     expect(byPhone.reusedCandidate).toBe(true);
     expect(byPhone.candidateId).toBe(first.candidateId);
     expect(await prisma.candidate.count({ where: { organizationId: orgId } })).toBe(1);
+
+    const afterPhoneReuse = await prisma.candidate.findUniqueOrThrow({
+      where: { id: first.candidateId },
+    });
+    expect(afterPhoneReuse.name).toBe("Carlos Lima");
+    expect(afterPhoneReuse.email).toBe(`carlos${EMAIL_DOMAIN}`);
+    expect(afterPhoneReuse.phone).toBe("+5531991234567");
+    expect(afterPhoneReuse.resumeUrl).toBe(key3);
+    expect(afterPhoneReuse.lgpdConsentAt).toEqual(later2);
 
     // Outra empresa cria registro separado (isolamento multi-tenant)
     const orgB = await prisma.organization.create({
@@ -284,6 +303,84 @@ describe.skipIf(!hasDb)("candidatura web sem login (banco)", () => {
     );
     expect(appB.reusedCandidate).toBe(false);
     expect(appB.candidateId).not.toBe(first.candidateId);
+  });
+
+  it("regrava nome, e-mail e telefone quando o candidato existente estava anonimizado", async () => {
+    const anonymized = await prisma.candidate.create({
+      data: {
+        organizationId: orgId,
+        name: "Anonimizado",
+        email: `anon${EMAIL_DOMAIN}`,
+        phone: "+5521998765432",
+        tags: [],
+        lgpdConsentAt: new Date("2025-01-01T00:00:00Z"),
+        lgpdExpiresAt: new Date("2026-01-01T00:00:00Z"),
+        anonymizedAt: new Date("2026-06-01T00:00:00Z"),
+      },
+    });
+
+    const resumeKey = await uploadValidPdf(job2Id);
+    const result = await submitPublicApplication(
+      prisma,
+      {
+        jobId: job2Id,
+        name: "Fernanda Rocha",
+        email: `fernanda${EMAIL_DOMAIN}`,
+        phone: "(21) 99876-5432",
+        resumeKey,
+        lgpdConsent: true,
+      },
+      { now: NOW, publishApplicationCreated: async () => {} },
+    );
+
+    expect(result.reusedCandidate).toBe(true);
+    expect(result.candidateId).toBe(anonymized.id);
+
+    const restored = await prisma.candidate.findUniqueOrThrow({ where: { id: anonymized.id } });
+    expect(restored.anonymizedAt).toBeNull();
+    expect(restored.name).toBe("Fernanda Rocha");
+    expect(restored.email).toBe(`fernanda${EMAIL_DOMAIN}`);
+    expect(restored.phone).toBe("+5521998765432");
+    expect(restored.resumeUrl).toBe(resumeKey);
+    expect(restored.lgpdConsentAt).toEqual(NOW);
+  });
+
+  it("conclui a candidatura mesmo se o Inngest falhar, registrando só o applicationId sem dados pessoais", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const resumeKey = await uploadValidPdf(job2Id);
+      const result = await submitPublicApplication(
+        prisma,
+        {
+          jobId: job2Id,
+          name: "Paula Mendes",
+          email: `paula${EMAIL_DOMAIN}`,
+          phone: "(11) 99777-6655",
+          resumeKey,
+          lgpdConsent: true,
+        },
+        {
+          now: NOW,
+          publishApplicationCreated: async () => {
+            throw new Error("Inngest indisponível");
+          },
+        },
+      );
+
+      const savedApp = await prisma.application.findUnique({
+        where: { id: result.applicationId },
+      });
+      expect(savedApp).not.toBeNull();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+
+      const loggedMessage = String(errorSpy.mock.calls[0]?.[0] ?? "");
+      expect(loggedMessage).toContain(result.applicationId);
+      expect(loggedMessage).not.toContain("Paula");
+      expect(loggedMessage).not.toContain(`paula${EMAIL_DOMAIN}`);
+      expect(loggedMessage).not.toContain("99777");
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it("rejeita vaga não publicada e chave de currículo de outra vaga", async () => {

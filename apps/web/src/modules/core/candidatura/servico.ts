@@ -176,21 +176,34 @@ export async function submitPublicApplication(
 
     if (existing) {
       reusedCandidate = true;
-      const canUpdateEmail = !byEmail || byEmail.id === existing.id;
-      const canUpdatePhone = !byPhone || byPhone.id === existing.id;
-      const updated = await tx.candidate.update({
-        where: { id: existing.id },
-        data: {
-          name: candidateData.name,
-          ...(canUpdateEmail ? { email: candidateData.email } : {}),
-          ...(canUpdatePhone ? { phone: candidateData.phone } : {}),
-          resumeUrl: resumeKey,
-          lgpdConsentAt: now,
-          lgpdExpiresAt,
-          anonymizedAt: null,
-        },
-      });
-      candidateId = updated.id;
+      if (existing.anonymizedAt !== null) {
+        const canUpdateEmail = !byEmail || byEmail.id === existing.id;
+        const canUpdatePhone = !byPhone || byPhone.id === existing.id;
+        const updated = await tx.candidate.update({
+          where: { id: existing.id },
+          data: {
+            name: candidateData.name,
+            ...(canUpdateEmail ? { email: candidateData.email } : {}),
+            ...(canUpdatePhone ? { phone: candidateData.phone } : {}),
+            resumeUrl: resumeKey,
+            lgpdConsentAt: now,
+            lgpdExpiresAt,
+            anonymizedAt: null,
+          },
+        });
+        candidateId = updated.id;
+      } else {
+        // Candidato ativo: atualiza só consentimento e currículo, sem sobrescrever nome, e-mail ou telefone.
+        const updated = await tx.candidate.update({
+          where: { id: existing.id },
+          data: {
+            resumeUrl: resumeKey,
+            lgpdConsentAt: now,
+            lgpdExpiresAt,
+          },
+        });
+        candidateId = updated.id;
+      }
     } else {
       const created = await tx.candidate.create({
         data: {
@@ -304,7 +317,14 @@ export async function submitPublicApplication(
     deps?.publishApplicationCreated ??
     ((data: ApplicationCreatedEventData, id: string) =>
       sendInngestEvent("application.created", data, { id, now, env: deps?.env }));
-  await publishFn(eventData, eventId);
+  try {
+    await publishFn(eventData, eventId);
+  } catch {
+    // A candidatura já está salva: não falha para o candidato nem registra dados pessoais.
+    console.error(
+      `[candidatura] falha ao publicar application.created (applicationId=${txResult.applicationId})`,
+    );
+  }
 
   return txResult;
 }
