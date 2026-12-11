@@ -8,3 +8,4 @@ node_modules/
 packages/ui/src/styles/tokens.css
 packages/ui/src/styles/tailwind-theme.css
 packages/ui/src/styles/components.css
+apps/site/public/mundo/scrub-engine.js
