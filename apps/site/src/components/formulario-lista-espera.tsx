@@ -2,7 +2,7 @@
 import { Button, Field } from "@plugse/ui";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import { entrarNaListaDeEspera, type EstadoListaEspera } from "@/app/acoes";
 import { LISTA_ESPERA, OPCOES, PLANOS } from "@/conteudo/site";
 
@@ -10,7 +10,6 @@ const INICIAL: EstadoListaEspera = { status: "inicial" };
 
 export function FormularioListaEspera() {
   const [estado, acao, enviando] = useActionState(entrarNaListaDeEspera, INICIAL);
-  const planoDaUrl = useSearchParams().get("plano") ?? "";
   const erros = estado.status === "erro" ? estado.erros : {};
 
   if (estado.status === "ok") {
@@ -73,14 +72,9 @@ export function FormularioListaEspera() {
       </Field>
       {PLANOS.mostrarSecao && (
         <Field label="Plano de interesse (opcional)">
-          <select name="plano" defaultValue={planoDaUrl} key={planoDaUrl}>
-            <option value="">Ainda não sei</option>
-            {PLANOS.lista.map((p) => (
-              <option key={p.chave} value={p.chave}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
+          <Suspense fallback={<SelectPlano valor="" />}>
+            <SelectPlanoDaUrl />
+          </Suspense>
         </Field>
       )}
       {/* Armadilha para robôs: escondida de pessoas e de leitores de tela. */}
@@ -109,5 +103,25 @@ export function FormularioListaEspera() {
         {enviando ? "Enviando..." : LISTA_ESPERA.botao}
       </Button>
     </form>
+  );
+}
+
+// Lê ?plano= da URL. Fica isolado num Suspense para o resto do formulário
+// ser renderizado no servidor (useSearchParams em página estática só roda no cliente).
+function SelectPlanoDaUrl() {
+  const plano = useSearchParams().get("plano") ?? "";
+  return <SelectPlano valor={plano} key={plano} />;
+}
+
+function SelectPlano({ valor }: { valor: string }) {
+  return (
+    <select name="plano" defaultValue={valor}>
+      <option value="">Ainda não sei</option>
+      {PLANOS.lista.map((p) => (
+        <option key={p.chave} value={p.chave}>
+          {p.nome}
+        </option>
+      ))}
+    </select>
   );
 }

@@ -1,7 +1,6 @@
 import { buttonClass } from "@plugse/ui";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import { FormularioListaEspera } from "@/components/formulario-lista-espera";
 import { Mundo } from "@/components/mundo";
 import { MUNDO } from "@/conteudo/mundo";
@@ -169,9 +168,7 @@ export default function Home() {
           <p>{LISTA_ESPERA.texto}</p>
         </div>
         <div className="espera__form">
-          <Suspense>
-            <FormularioListaEspera />
-          </Suspense>
+          <FormularioListaEspera />
         </div>
       </section>
 
