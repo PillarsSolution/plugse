@@ -15,6 +15,7 @@ export const SITE = {
 const MENU_COMPLETO = [
   { href: "#como-funciona", rotulo: "Como funciona" },
   { href: "#para-quem", rotulo: "Para quem é" },
+  { href: "#candidatos", rotulo: "Para candidatos" },
   { href: "#planos", rotulo: "Planos" },
 ];
 
@@ -75,6 +76,49 @@ export const PARA_QUEM = {
     },
   ],
 };
+
+// O lado de quem se candidata (pedido do Fernando em 11/12/2026).
+// Fatos do M2 (issue #15) e do MVP: sem login, PDF, perguntas rápidas,
+// página de acompanhamento (#16) e retorno por e-mail para cada candidato.
+export const CANDIDATOS = {
+  titulo: "Do outro lado, candidatar-se leva menos de um minuto.",
+  texto:
+    "Muita gente boa desiste no meio de um cadastro longo. No Plugse, a pessoa abre o link da vaga, preenche o básico, anexa o currículo e pronto. Para a sua empresa, isso quer dizer mais candidatos chegando até o fim.",
+  itens: [
+    {
+      titulo: "Sem conta e sem senha.",
+      texto:
+        "A pessoa se candidata pelo navegador do celular ou do computador, direto no link da vaga.",
+    },
+    {
+      titulo: "Só o que importa.",
+      texto: "Nome, e-mail, telefone, o currículo em PDF e algumas perguntas rápidas sobre a vaga.",
+    },
+    {
+      titulo: "Sabe em que pé está.",
+      texto:
+        "Cada candidatura tem uma página para acompanhar, e o retorno chega por e-mail, mesmo quando a resposta é não.",
+    },
+    {
+      titulo: "Avaliada por pessoas.",
+      texto: "A IA organiza os currículos, mas quem decide é sempre a equipe que contrata.",
+    },
+  ],
+  celular: {
+    descricao:
+      "Exemplo de candidatura no celular: a vaga de Atendente de loja, os campos de nome, e-mail e telefone, o currículo em PDF anexado e o botão Enviar candidatura.",
+    vaga: "Atendente de loja",
+    empresa: "Loja Centro · Campinas, SP",
+    campos: [
+      { rotulo: "Nome", valor: "Camila Rocha" },
+      { rotulo: "E-mail", valor: "camila@email.com" },
+      { rotulo: "WhatsApp ou telefone", valor: "(19) 99876-5432" },
+    ],
+    arquivo: "curriculo-camila.pdf",
+    botao: "Enviar candidatura",
+    selo: "Sem cadastro",
+  },
+} as const;
 
 export const CONFIANCA = {
   titulo: "IA que explica, gente que decide.",

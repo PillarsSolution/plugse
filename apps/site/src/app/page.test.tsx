@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PLANOS } from "@/conteudo/site";
+import { MENU, PLANOS } from "@/conteudo/site";
 import Home from "./page";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("plano=pro-ia") }));
@@ -16,11 +16,19 @@ describe("Home", () => {
       "Recrutar não deveria ocupar a semana inteira.",
       "Da vaga publicada à pessoa contratada, em quatro passos.",
       "Feito para quem contrata sem ter um RH grande.",
+      "Do outro lado, candidatar-se leva menos de um minuto.",
       "IA que explica, gente que decide.",
       "Seja uma das primeiras empresas a usar o Plugse.",
       "Perguntas frequentes",
     ]);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/caminho mais curto/);
+  });
+
+  it("destaca o lado do candidato com a candidatura sem conta", () => {
+    render(<Home />);
+    expect(screen.getByText("Sem conta e sem senha.")).toBeTruthy();
+    expect(screen.getByRole("img", { name: /candidatura no celular/ })).toBeTruthy();
+    expect(MENU.map((i) => i.href)).toContain("#candidatos");
   });
 
   it("oculta os planos enquanto mostrarSecao estiver desligado", () => {

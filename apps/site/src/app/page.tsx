@@ -1,10 +1,12 @@
 import { buttonClass } from "@plugse/ui";
 import Image from "next/image";
 import Link from "next/link";
+import { CandidaturaCelular } from "@/components/candidatura-celular";
 import { FormularioListaEspera } from "@/components/formulario-lista-espera";
 import { Mundo } from "@/components/mundo";
 import { MUNDO } from "@/conteudo/mundo";
 import {
+  CANDIDATOS,
   COMO_FUNCIONA,
   HERO,
   CONFIANCA,
@@ -63,6 +65,22 @@ export default function Home() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="candidatos" className="candidatos" aria-labelledby="candidatos-titulo">
+        <div className="candidatos__texto">
+          <h2 id="candidatos-titulo">{CANDIDATOS.titulo}</h2>
+          <p className="candidatos__intro">{CANDIDATOS.texto}</p>
+          <dl className="candidatos__itens">
+            {CANDIDATOS.itens.map((i) => (
+              <div key={i.titulo}>
+                <dt>{i.titulo}</dt>
+                <dd>{i.texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <CandidaturaCelular />
       </section>
 
       <section className="bloco bloco--confianca" aria-labelledby="confianca-titulo">
